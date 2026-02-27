@@ -249,4 +249,44 @@ export class EvolutionEngine {
       );
     }
   }
+
+  // ── Lineage History ─────────────────────────────────────────
+
+  /**
+   * Create a snapshot of the current evolutionary state.
+   * Used to build the lineage history for visualization.
+   *
+   * @param {Object} chromosomes - Current chromosome map
+   * @param {number} generation  - Current generation number
+   * @returns {Object} Snapshot with top performers, avg/max fitness
+   */
+  static createHistorySnapshot(chromosomes, generation) {
+    const entries = Object.values(chromosomes);
+    const fitnesses = entries.map((c) => c.fitness);
+    const maxFitness = Math.max(...fitnesses, 0);
+    const avgFitness =
+      fitnesses.length > 0
+        ? fitnesses.reduce((a, b) => a + b, 0) / fitnesses.length
+        : 0;
+
+    // Top 5 performers
+    const top5 = [...entries]
+      .sort((a, b) => b.fitness - a.fitness)
+      .slice(0, 5)
+      .map((c) => ({
+        id: c.id,
+        label: c.label,
+        fitness: parseFloat(c.fitness.toFixed(2)),
+        clicks: c.clicks,
+        scale: parseFloat(c.scale.toFixed(3)),
+      }));
+
+    return {
+      generation,
+      timestamp: Date.now(),
+      maxFitness: parseFloat(maxFitness.toFixed(2)),
+      avgFitness: parseFloat(avgFitness.toFixed(2)),
+      top5,
+    };
+  }
 }

@@ -4,9 +4,9 @@ import { EvolutionEngine } from "./engine.js";
 /**
  * UIManager — Rendering, Animations & Visual Feedback
  *
- * Handles: DOM rendering, proximity illumination, radial fitness
- * indicators (SVG rings), DNA panel visualization, particle system,
- * and all micro-interactions.
+ * Handles: DOM rendering, rAF-throttled proximity illumination,
+ * radial fitness indicators (SVG), DNA panel with lineage sparkline,
+ * particle system, and all micro-interactions.
  */
 export class UIManager {
   constructor() {
@@ -28,6 +28,10 @@ export class UIManager {
 
     this.particles = [];
     this.particleCtx = null;
+
+    // Proximity illumination state (rAF-throttled)
+    this._proximityRAF = null;
+    this._lastPointerEvent = null;
 
     this._setupParticleSystem();
     this._setupDNAHelix();
@@ -80,7 +84,6 @@ export class UIManager {
     this.elements.buttonContainer.innerHTML = "";
 
     BUTTON_DEFS.forEach((def) => {
-      const chromo = chromosomes[def.id];
       const btn = document.createElement("button");
 
       btn.id = def.id;
@@ -91,8 +94,7 @@ export class UIManager {
       btn.setAttribute("aria-label", `Botón ${def.label}`);
 
       // Radial fitness indicator SVG
-      const ring = this._createFitnessRing(def.id);
-      btn.appendChild(ring);
+      btn.appendChild(this._createFitnessRing(def.id));
 
       // Events
       btn.addEventListener("pointerenter", () => onHoverCb(def.id));
@@ -107,10 +109,7 @@ export class UIManager {
     this.updateButtonStyles(chromosomes);
   }
 
-  /**
-   * Create an SVG ring that visualizes a button's fitness ratio
-   * as a circular progress indicator.
-   */
+  /** Create an SVG ring that visualizes fitness as a circular progress. */
   _createFitnessRing(btnId) {
     const size = 18;
     const radius = 6;
@@ -123,7 +122,6 @@ export class UIManager {
     svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
     svg.id = `ring-${btnId}`;
 
-    // Background circle
     const bgCircle = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "circle",
@@ -133,7 +131,6 @@ export class UIManager {
     bgCircle.setAttribute("cy", size / 2);
     bgCircle.setAttribute("r", radius);
 
-    // Progress circle
     const fillCircle = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "circle",
@@ -143,7 +140,7 @@ export class UIManager {
     fillCircle.setAttribute("cy", size / 2);
     fillCircle.setAttribute("r", radius);
     fillCircle.setAttribute("stroke-dasharray", circumference);
-    fillCircle.setAttribute("stroke-dashoffset", circumference); // starts empty
+    fillCircle.setAttribute("stroke-dashoffset", circumference);
     fillCircle.id = `ring-fill-${btnId}`;
 
     svg.appendChild(bgCircle);
@@ -151,9 +148,7 @@ export class UIManager {
     return svg;
   }
 
-  /**
-   * Update all button positions/sizes and their fitness ring indicators.
-   */
+  /** Update all button positions/sizes and their fitness ring indicators. */
   updateButtonStyles(chromosomes) {
     const maxFitness = EvolutionEngine.getMaxFitness(chromosomes);
 
@@ -162,7 +157,6 @@ export class UIManager {
       const chromo = chromosomes[def.id];
       if (!btn || !chromo) return;
 
-      // Position & size genes
       btn.style.left = `${chromo.posX}px`;
       btn.style.top = `${chromo.posY}px`;
       btn.style.width = `${chromo.width * chromo.scale}px`;
@@ -170,38 +164,26 @@ export class UIManager {
       btn.style.fontSize = `${chromo.fontSize}px`;
       btn.style.padding = `${chromo.padding}px`;
 
-      // High fitness glow ring
       if (maxFitness > 0 && chromo.fitness >= maxFitness * 0.7) {
         btn.classList.add("high-fitness");
       } else {
         btn.classList.remove("high-fitness");
       }
 
-      // Update radial fitness indicator
       this._updateFitnessRing(def.id, chromo.fitness, maxFitness);
     });
   }
 
-  /**
-   * Update the SVG radial fitness ring for a specific button.
-   */
   _updateFitnessRing(btnId, fitness, maxFitness) {
-    const ring = document.getElementById(`ring-${btnId}`);
     const fillCircle = document.getElementById(`ring-fill-${btnId}`);
+    const ring = document.getElementById(`ring-${btnId}`);
     if (!ring || !fillCircle) return;
 
     const ratio = maxFitness > 0 ? fitness / maxFitness : 0;
-    const circumference = 2 * Math.PI * 6; // radius = 6
-    const offset = circumference * (1 - ratio);
+    const circumference = 2 * Math.PI * 6;
+    fillCircle.setAttribute("stroke-dashoffset", circumference * (1 - ratio));
 
-    fillCircle.setAttribute("stroke-dashoffset", offset);
-
-    // Only show ring if button has some fitness
-    if (fitness > 0) {
-      ring.classList.add("visible");
-    } else {
-      ring.classList.remove("visible");
-    }
+    ring.classList.toggle("visible", fitness > 0);
   }
 
   // ────────────────────────────────────────────────────────────
@@ -216,68 +198,106 @@ export class UIManager {
   }
 
   triggerMutationFailedAnimation() {
-    const opBtns = document.querySelectorAll(
-      '.calc-btn[data-type="operator"], .calc-btn[data-value="/"]',
-    );
-    opBtns.forEach((btn) => {
-      btn.classList.add("mutation-failed");
-      setTimeout(() => btn.classList.remove("mutation-failed"), 800);
-    });
+    document
+      .querySelectorAll(
+        '.calc-btn[data-type="operator"], .calc-btn[data-value="/"]',
+      )
+      .forEach((btn) => {
+        btn.classList.add("mutation-failed");
+        setTimeout(() => btn.classList.remove("mutation-failed"), 800);
+      });
     this.showNotification("⚠️ Mutación fallida — División por cero");
   }
 
   // ────────────────────────────────────────────────────────────
-  // PROXIMITY ILLUMINATION
+  // PROXIMITY ILLUMINATION  — rAF-throttled
   // ────────────────────────────────────────────────────────────
 
   /**
-   * Tracks mouse position over the button container and sets
-   * CSS custom properties on nearby buttons to create a
-   * "living light" effect — buttons near the cursor glow subtly.
+   * Tracks pointer position over the button container.
+   * Uses requestAnimationFrame to throttle DOM reads/writes,
+   * preventing main-thread saturation when the engine is also
+   * computing fitness and collision resolution.
    */
   _setupProximityIllumination() {
     const container = this.elements.buttonContainer;
     if (!container) return;
 
+    // Cache button list (refreshed on createButtons via innerHTML)
+    let cachedButtons = null;
+
     container.addEventListener("pointermove", (e) => {
-      const rect = container.getBoundingClientRect();
-      const mouseX = e.clientX - rect.left;
-      const mouseY = e.clientY - rect.top;
+      // Store the latest event; only the most recent frame matters
+      this._lastPointerEvent = e;
 
-      const buttons = container.querySelectorAll(".calc-btn");
-      buttons.forEach((btn) => {
-        const btnRect = btn.getBoundingClientRect();
-        const btnCenterX = btnRect.left + btnRect.width / 2 - rect.left;
-        const btnCenterY = btnRect.top + btnRect.height / 2 - rect.top;
-
-        const dx = mouseX - btnCenterX;
-        const dy = mouseY - btnCenterY;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        // Proximity range: 0–180px
-        const maxRange = 180;
-        const glow = Math.max(0, 1 - distance / maxRange);
-
-        // Set CSS custom properties for this button
-        const localX = e.clientX - btnRect.left;
-        const localY = e.clientY - btnRect.top;
-
-        btn.style.setProperty("--mouse-x", `${localX}px`);
-        btn.style.setProperty("--mouse-y", `${localY}px`);
-        btn.style.setProperty("--proximity-glow", glow.toFixed(3));
-      });
+      // Schedule a rAF update if one isn't already pending
+      if (!this._proximityRAF) {
+        this._proximityRAF = requestAnimationFrame(() => {
+          this._applyProximityGlow(container, cachedButtons);
+          this._proximityRAF = null;
+        });
+      }
     });
 
     container.addEventListener("pointerleave", () => {
-      const buttons = container.querySelectorAll(".calc-btn");
-      buttons.forEach((btn) => {
+      // Cancel any pending frame
+      if (this._proximityRAF) {
+        cancelAnimationFrame(this._proximityRAF);
+        this._proximityRAF = null;
+      }
+      this._lastPointerEvent = null;
+
+      // Reset all glow
+      if (!cachedButtons)
+        cachedButtons = container.querySelectorAll(".calc-btn");
+      cachedButtons.forEach((btn) => {
         btn.style.setProperty("--proximity-glow", "0");
       });
+    });
+
+    // Observe container mutations to refresh button cache
+    const observer = new MutationObserver(() => {
+      cachedButtons = null;
+    });
+    observer.observe(container, { childList: true });
+  }
+
+  /**
+   * Runs inside a rAF callback — reads pointer position once,
+   * then batch-writes CSS custom properties to each button.
+   */
+  _applyProximityGlow(container, cachedButtons) {
+    const e = this._lastPointerEvent;
+    if (!e) return;
+
+    if (!cachedButtons) cachedButtons = container.querySelectorAll(".calc-btn");
+
+    const rect = container.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const maxRange = 180;
+
+    cachedButtons.forEach((btn) => {
+      const btnRect = btn.getBoundingClientRect();
+      const btnCX = btnRect.left + btnRect.width / 2 - rect.left;
+      const btnCY = btnRect.top + btnRect.height / 2 - rect.top;
+
+      const dx = mouseX - btnCX;
+      const dy = mouseY - btnCY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      const glow = Math.max(0, 1 - distance / maxRange);
+
+      const localX = e.clientX - btnRect.left;
+      const localY = e.clientY - btnRect.top;
+
+      btn.style.setProperty("--mouse-x", `${localX}px`);
+      btn.style.setProperty("--mouse-y", `${localY}px`);
+      btn.style.setProperty("--proximity-glow", glow.toFixed(3));
     });
   }
 
   // ────────────────────────────────────────────────────────────
-  // DNA PANEL — Live Chromosome Visualization
+  // DNA PANEL — Chromosome Cards + Lineage Sparkline
   // ────────────────────────────────────────────────────────────
 
   _setupDNAPanelToggle() {
@@ -291,29 +311,94 @@ export class UIManager {
   }
 
   /**
-   * Render the full DNA panel with a card for each chromosome
-   * showing its label, fitness bar, and gene tags.
+   * Render the DNA panel with:
+   *   1. A lineage sparkline chart (Canvas) showing fitness over generations
+   *   2. Chromosome cards sorted by fitness
    */
-  renderDNAPanel(chromosomes) {
+  renderDNAPanel(chromosomes, mutationHistory = []) {
     const body = this.elements.dnaPanelBody;
     if (!body) return;
 
     const maxFitness = EvolutionEngine.getMaxFitness(chromosomes);
 
-    // Sort by fitness descending
+    // Build HTML
+    let html = "";
+
+    // ── Lineage Sparkline Section ──
+    if (mutationHistory.length > 1) {
+      html += `
+        <div class="lineage-section">
+          <div class="lineage-header">
+            <span class="lineage-title">📈 Linaje Evolutivo</span>
+            <span class="lineage-gens">${mutationHistory.length} generaciones</span>
+          </div>
+          <canvas id="lineageSparkline" class="lineage-canvas" width="172" height="60"></canvas>
+          <div class="lineage-legend">
+            <span class="lineage-legend-item">
+              <span class="lineage-dot lineage-dot-max"></span> Max
+            </span>
+            <span class="lineage-legend-item">
+              <span class="lineage-dot lineage-dot-avg"></span> Promedio
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ── Top Performer Banner ──
+    if (mutationHistory.length > 0) {
+      const latest = mutationHistory[mutationHistory.length - 1];
+      const champion = latest.top5[0];
+      if (champion) {
+        html += `
+          <div class="lineage-champion">
+            <span class="lineage-champion-icon">👑</span>
+            <div class="lineage-champion-info">
+              <span class="lineage-champion-label">${champion.label}</span>
+              <span class="lineage-champion-desc">Campeón · ${champion.clicks} clicks</span>
+            </div>
+            <span class="lineage-champion-fitness">${champion.fitness}</span>
+          </div>
+        `;
+      }
+    }
+
+    // ── Recent Mutations Log ──
+    if (mutationHistory.length > 1) {
+      const recentMutations = mutationHistory.slice(-5).reverse();
+      html += `<div class="lineage-log-title">🧬 Mutaciones recientes</div>`;
+      recentMutations.forEach((snap) => {
+        const time = new Date(snap.timestamp);
+        const timeStr = time.toLocaleTimeString("es-MX", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        const topLabel = snap.top5[0]?.label || "—";
+        html += `
+          <div class="lineage-log-entry">
+            <span class="lineage-log-gen">G${snap.generation}</span>
+            <span class="lineage-log-detail">👑 ${topLabel} · ⌀ ${snap.avgFitness}</span>
+            <span class="lineage-log-time">${timeStr}</span>
+          </div>
+        `;
+      });
+    }
+
+    // ── Separator ──
+    html += '<div class="dna-separator"></div>';
+
+    // ── Chromosome Cards ──
     const sorted = Object.values(chromosomes).sort(
       (a, b) => b.fitness - a.fitness,
     );
+    sorted.forEach((c) => {
+      const fitnessPct = maxFitness > 0 ? (c.fitness / maxFitness) * 100 : 0;
+      const avgReaction =
+        c.reactionSamples > 0
+          ? Math.round(c.totalReactionTime / c.reactionSamples)
+          : "—";
 
-    body.innerHTML = sorted
-      .map((c) => {
-        const fitnessPct = maxFitness > 0 ? (c.fitness / maxFitness) * 100 : 0;
-        const avgReaction =
-          c.reactionSamples > 0
-            ? Math.round(c.totalReactionTime / c.reactionSamples)
-            : "—";
-
-        return `
+      html += `
         <div class="dna-chromo-card" data-chromo-id="${c.id}">
           <div class="dna-chromo-header">
             <span class="dna-chromo-label">${c.label}</span>
@@ -329,8 +414,91 @@ export class UIManager {
           </div>
         </div>
       `;
-      })
-      .join("");
+    });
+
+    body.innerHTML = html;
+
+    // Draw sparkline after DOM update
+    if (mutationHistory.length > 1) {
+      requestAnimationFrame(() => this._drawLineageSparkline(mutationHistory));
+    }
+  }
+
+  /**
+   * Draw a mini sparkline chart on Canvas showing:
+   *   - Max fitness per generation (cyan line)
+   *   - Average fitness per generation (magenta line, dashed)
+   *   - Filled area under max line
+   */
+  _drawLineageSparkline(history) {
+    const canvas = document.getElementById("lineageSparkline");
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    const pad = { top: 4, right: 4, bottom: 4, left: 4 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const maxVals = history.map((h) => h.maxFitness);
+    const avgVals = history.map((h) => h.avgFitness);
+    const globalMax = Math.max(...maxVals, 1);
+    const n = history.length;
+
+    // Helper: data index → canvas coordinates
+    const toX = (i) => pad.left + (i / Math.max(n - 1, 1)) * plotW;
+    const toY = (v) => pad.top + plotH - (v / globalMax) * plotH;
+
+    // ── Filled area under max fitness ──
+    ctx.beginPath();
+    ctx.moveTo(toX(0), H);
+    maxVals.forEach((v, i) => ctx.lineTo(toX(i), toY(v)));
+    ctx.lineTo(toX(n - 1), H);
+    ctx.closePath();
+    const gradient = ctx.createLinearGradient(0, 0, 0, H);
+    gradient.addColorStop(0, "rgba(0, 229, 255, 0.15)");
+    gradient.addColorStop(1, "rgba(0, 229, 255, 0.01)");
+    ctx.fillStyle = gradient;
+    ctx.fill();
+
+    // ── Average fitness line (dashed, magenta) ──
+    ctx.beginPath();
+    ctx.setLineDash([3, 3]);
+    avgVals.forEach((v, i) => {
+      if (i === 0) ctx.moveTo(toX(i), toY(v));
+      else ctx.lineTo(toX(i), toY(v));
+    });
+    ctx.strokeStyle = "rgba(224, 64, 251, 0.5)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // ── Max fitness line (solid, cyan) ──
+    ctx.beginPath();
+    maxVals.forEach((v, i) => {
+      if (i === 0) ctx.moveTo(toX(i), toY(v));
+      else ctx.lineTo(toX(i), toY(v));
+    });
+    ctx.strokeStyle = "#00e5ff";
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    // ── Dot on latest generation ──
+    const lastX = toX(n - 1);
+    const lastY = toY(maxVals[n - 1]);
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 3, 0, Math.PI * 2);
+    ctx.fillStyle = "#00e5ff";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 5, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(0, 229, 255, 0.3)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
   }
 
   // ────────────────────────────────────────────────────────────
@@ -379,16 +547,14 @@ export class UIManager {
 
   _animateParticles() {
     if (!this.particleCtx) return;
-
     const ctx = this.particleCtx;
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
     this.particles = this.particles.filter((p) => {
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.015; // subtle gravity
+      p.vy += 0.015;
       p.life -= p.decay;
-
       if (p.life <= 0) return false;
 
       ctx.beginPath();

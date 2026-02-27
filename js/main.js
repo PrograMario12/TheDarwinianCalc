@@ -16,6 +16,7 @@ class App {
     this.totalInteractions = 0;
     this.generation = 1;
     this.buttonHoverTimestamp = {};
+    this.mutationHistory = [];
 
     this.ui = new UIManager();
     this.calculator = new Calculator(() => this._handleMutationFailed());
@@ -34,13 +35,16 @@ class App {
       this.chromosomes = EvolutionEngine.createDefaultChromosomes();
     }
 
+    // Load lineage history
+    this.mutationHistory = StorageSettings.loadHistory();
+
     this.ui.createButtons(
       this.chromosomes,
       this._onHover.bind(this),
       this._onClick.bind(this),
     );
     this._updateScreen();
-    this.ui.renderDNAPanel(this.chromosomes);
+    this.ui.renderDNAPanel(this.chromosomes, this.mutationHistory);
   }
 
   // ── Interaction Handlers ──────────────────────────────────
@@ -85,10 +89,18 @@ class App {
 
     this.chromosomes = EvolutionEngine.applyEvolution(this.chromosomes);
 
+    // Record lineage snapshot
+    const snapshot = EvolutionEngine.createHistorySnapshot(
+      this.chromosomes,
+      this.generation,
+    );
+    this.mutationHistory.push(snapshot);
+    StorageSettings.saveHistorySnapshot(snapshot);
+
     this.ui.updateButtonStyles(this.chromosomes);
     this.ui.triggerEvolutionAnimation();
     this.ui.emitEvolutionParticles();
-    this.ui.renderDNAPanel(this.chromosomes);
+    this.ui.renderDNAPanel(this.chromosomes, this.mutationHistory);
     this.ui.showNotification(
       `🧬 Generación ${this.generation} — Mutación completada`,
     );
@@ -129,9 +141,11 @@ class App {
 
   _resetDNA() {
     StorageSettings.clear();
+    StorageSettings.clearHistory();
     this.chromosomes = EvolutionEngine.createDefaultChromosomes();
     this.totalInteractions = 0;
     this.generation = 1;
+    this.mutationHistory = [];
     this.calculator.clear();
 
     this.ui.createButtons(
@@ -140,7 +154,7 @@ class App {
       this._onClick.bind(this),
     );
     this._updateScreen();
-    this.ui.renderDNAPanel(this.chromosomes);
+    this.ui.renderDNAPanel(this.chromosomes, this.mutationHistory);
     this.ui.showNotification("🔄 ADN reseteado — Generación 1");
   }
 

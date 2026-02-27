@@ -8,6 +8,10 @@ export const CONFIG = {
   MIN_SCALE_FACTOR: 0.75,
   CONTAINER_INNER_WIDTH: 396, // Base width for layout calculation
   CONTAINER_INNER_HEIGHT: 508, // Base height for layout calculation
+
+  // Lineage history
+  MAX_HISTORY_LENGTH: 30, // Max evolution snapshots to keep
+  STORAGE_KEY_HISTORY: "darwinian_calc_history_v1",
 };
 
 export const BUTTON_DEFS = [
