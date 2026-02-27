@@ -1,0 +1,211 @@
+/* ============================================================
+   ANIMATIONS / EVOLUTION
+   All @keyframes and state classes related to:
+   - Ambient environment (background blobs)
+   - Health indicators (dot pulses)
+   - Calculator display errors (glitch)
+   - Fitness glow ring (conic gradient spin)
+   - Fitness SVG ring indicator
+   - Mutation failed shake
+   - Evolution flash
+   - DNA helix float
+   ============================================================ */
+
+/* ── Ambient Background Shift ──────────────────────────────── */
+@keyframes ambientShift {
+  0% {
+    opacity: 0.5;
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05) rotate(1deg);
+  }
+  100% {
+    opacity: 0.65;
+    transform: scale(0.98) rotate(-0.5deg);
+  }
+}
+
+/* ── Stat Dot Pulse ────────────────────────────────────────── */
+@keyframes dotPulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+
+/* ── Display Error Glitch ──────────────────────────────────── */
+@keyframes glitchText {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10% {
+    transform: translateX(-4px) skewX(-3deg);
+  }
+  20% {
+    transform: translateX(4px) skewX(3deg);
+  }
+  30% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  50% {
+    transform: translateX(-1px);
+  }
+}
+
+/* ── Fitness Glow Ring — Spinning Conic Gradient ───────────── */
+
+.calc-btn::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 20px;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    var(--accent-cyan),
+    transparent,
+    var(--accent-magenta),
+    transparent
+  );
+  opacity: 0;
+  z-index: -1;
+  transition: opacity 0.6s ease;
+  animation: glowSpin 4s linear infinite;
+}
+
+.calc-btn.high-fitness::before {
+  opacity: 0.4;
+}
+
+@keyframes glowSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Radial Fitness Indicator — SVG Ring ───────────────────── */
+
+.fitness-ring {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  filter: drop-shadow(0 0 3px var(--accent-cyan));
+}
+
+.fitness-ring.visible {
+  opacity: 1;
+}
+
+.fitness-ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 2;
+}
+
+.fitness-ring-fill {
+  fill: none;
+  stroke: url(#fitnessGradient);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  transform-origin: center;
+  transform: rotate(-90deg);
+}
+
+/* ── Mutation Failed — Shake Animation ─────────────────────── */
+
+@keyframes mutationFailed {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  10% {
+    transform: translateX(-6px) rotate(-2deg);
+  }
+  20% {
+    transform: translateX(6px) rotate(2deg);
+  }
+  30% {
+    transform: translateX(-5px) rotate(-1deg);
+  }
+  40% {
+    transform: translateX(5px) rotate(1deg);
+  }
+  50% {
+    transform: translateX(-3px);
+  }
+  60% {
+    transform: translateX(3px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+.calc-btn.mutation-failed {
+  animation: mutationFailed 0.7s ease-in-out;
+}
+
+.calc-btn.mutation-failed::after {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 23, 68, 0.35) 0%,
+    rgba(255, 23, 68, 0.1) 100%
+  ) !important;
+}
+
+/* ── Evolution Flash — Generation Transition ───────────────── */
+
+@keyframes evolutionFlash {
+  0% {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 0 0 0 rgba(0, 229, 255, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 0 30px 5px rgba(0, 229, 255, 0.12);
+  }
+  100% {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+}
+
+.calc-btn.evolving {
+  animation: evolutionFlash 1.2s ease-out;
+}
+
+/* ── DNA Helix Float ───────────────────────────────────────── */
+
+@keyframes dnaFloat {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(20px);
+  }
+}

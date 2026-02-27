@@ -1,0 +1,53 @@
+/* ============================================================
+   ABSTRACTS / VARIABLES — Design Tokens
+   All CSS custom properties, color palette, typography,
+   transitions, dimensions, glows, and JS-driven properties
+   ============================================================ */
+
+:root {
+  /* — Color Palette — */
+  --bg-primary: #060610;
+  --bg-secondary: #0d0d1a;
+  --bg-tertiary: #14142a;
+  --surface-glass: rgba(255, 255, 255, 0.035);
+  --surface-glass-hover: rgba(255, 255, 255, 0.07);
+  --surface-glass-active: rgba(255, 255, 255, 0.11);
+
+  --text-primary: #f0eef8;
+  --text-secondary: rgba(232, 230, 240, 0.6);
+  --text-muted: rgba(232, 230, 240, 0.35);
+  --text-value: rgba(255, 255, 255, 0.95);
+
+  /* — Accent Colors — */
+  --accent-cyan: #00e5ff;
+  --accent-cyan-soft: rgba(0, 229, 255, 0.12);
+  --accent-magenta: #e040fb;
+  --accent-magenta-soft: rgba(224, 64, 251, 0.12);
+  --accent-lime: #76ff03;
+  --accent-amber: #ffab00;
+  --accent-red: #ff1744;
+
+  /* — Glow Shadows — */
+  --glow-cyan:
+    0 0 24px rgba(0, 229, 255, 0.25), 0 0 60px rgba(0, 229, 255, 0.08);
+  --glow-magenta:
+    0 0 24px rgba(224, 64, 251, 0.25), 0 0 60px rgba(224, 64, 251, 0.08);
+
+  /* — Typography — */
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  /* — Transitions — */
+  --transition-bio: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --transition-smooth: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --transition-fast: all 0.15s ease-out;
+
+  /* — Layout Dimensions — */
+  --container-width: 420px;
+  --container-height: 520px;
+
+  /* — Proximity Illumination (driven by JS) — */
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  --proximity-glow: 0;
+}

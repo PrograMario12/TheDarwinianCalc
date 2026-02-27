@@ -1,57 +1,19 @@
 /* ============================================================
    DESIGN SYSTEM v3 — Darwinian Calculator
    Aesthetic: Bio-organic, advanced glassmorphism, dark mode
-   Features: Multi-layer shadows, border gradients, noise texture,
-             proximity illumination, radial fitness indicators
+
+   Architecture:
+     abstracts/_variables.css   — Design tokens, CSS custom properties
+     animations/_evolution.css  — @keyframes, fitness indicators, glow rings
+     styles.css (this file)     — Components, layout, surfaces
    ============================================================ */
 
-:root {
-  /* — Color Palette — */
-  --bg-primary: #060610;
-  --bg-secondary: #0d0d1a;
-  --bg-tertiary: #14142a;
-  --surface-glass: rgba(255, 255, 255, 0.035);
-  --surface-glass-hover: rgba(255, 255, 255, 0.07);
-  --surface-glass-active: rgba(255, 255, 255, 0.11);
+@import url("./abstracts/_variables.css");
+@import url("./animations/_evolution.css");
 
-  --text-primary: #f0eef8;
-  --text-secondary: rgba(232, 230, 240, 0.6);
-  --text-muted: rgba(232, 230, 240, 0.35);
-  --text-value: rgba(255, 255, 255, 0.95);
-
-  --accent-cyan: #00e5ff;
-  --accent-cyan-soft: rgba(0, 229, 255, 0.12);
-  --accent-magenta: #e040fb;
-  --accent-magenta-soft: rgba(224, 64, 251, 0.12);
-  --accent-lime: #76ff03;
-  --accent-amber: #ffab00;
-  --accent-red: #ff1744;
-
-  --glow-cyan:
-    0 0 24px rgba(0, 229, 255, 0.25), 0 0 60px rgba(0, 229, 255, 0.08);
-  --glow-magenta:
-    0 0 24px rgba(224, 64, 251, 0.25), 0 0 60px rgba(224, 64, 251, 0.08);
-
-  /* — Typography — */
-  --font-display: "Space Grotesk", sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", monospace;
-
-  /* — Transitions — */
-  --transition-bio: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  --transition-smooth: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --transition-fast: all 0.15s ease-out;
-
-  /* — Dimensions — */
-  --container-width: 420px;
-  --container-height: 520px;
-
-  /* — Proximity Illumination (set by JS) — */
-  --mouse-x: 50%;
-  --mouse-y: 50%;
-  --proximity-glow: 0;
-}
-
-/* — Global Reset — */
+/* ============================================================
+   GLOBAL RESET
+   ============================================================ */
 *,
 *::before,
 *::after {
@@ -117,21 +79,6 @@ body::after {
   animation: ambientShift 20s ease-in-out infinite alternate;
 }
 
-@keyframes ambientShift {
-  0% {
-    opacity: 0.5;
-    transform: scale(1) rotate(0deg);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.05) rotate(1deg);
-  }
-  100% {
-    opacity: 0.65;
-    transform: scale(0.98) rotate(-0.5deg);
-  }
-}
-
 /* ============================================================
    HEADER
    ============================================================ */
@@ -167,7 +114,7 @@ body::after {
 }
 
 /* ============================================================
-   STATS BAR — Opacity Hierarchy: labels at 60%, values at 100%
+   STATS BAR — Opacity Hierarchy: labels 60%, values 100%
    ============================================================ */
 .stats-bar {
   display: flex;
@@ -184,18 +131,15 @@ body::after {
   gap: 6px;
   font-size: 11px;
   font-family: var(--font-mono);
-  color: var(--text-secondary); /* 60% opacity for labels */
+  color: var(--text-secondary);
   padding: 6px 14px;
   border-radius: 20px;
   position: relative;
-  /* Multi-layer glass */
   background: rgba(255, 255, 255, 0.025);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  /* Border Gradient via border-image */
   border: 1px solid transparent;
   background-clip: padding-box;
-  /* Pseudo-element gradient border */
 }
 
 .stat-item::before {
@@ -222,7 +166,7 @@ body::after {
 }
 
 .stat-item strong {
-  color: var(--text-value); /* 95% opacity for values */
+  color: var(--text-value);
   font-weight: 600;
 }
 
@@ -246,18 +190,6 @@ body::after {
   box-shadow: 0 0 6px var(--accent-lime);
 }
 
-@keyframes dotPulse {
-  0%,
-  100% {
-    opacity: 0.4;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.5);
-  }
-}
-
 /* ============================================================
    MAIN LAYOUT — Calculator + DNA Panel
    ============================================================ */
@@ -277,7 +209,6 @@ body::after {
   position: relative;
   border-radius: 28px;
   overflow: hidden;
-  /* Multi-layered background */
   background: linear-gradient(
     165deg,
     rgba(18, 18, 32, 0.95) 0%,
@@ -285,15 +216,14 @@ body::after {
   );
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  /* Multi-layered Shadows: elevation + definition */
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.4),
-    /* tight definition shadow */ 0 8px 32px rgba(0, 0, 0, 0.35),
-    /* medium elevation */ 0 24px 80px rgba(0, 0, 0, 0.3),
-    /* deep elevation */ inset 0 1px 0 rgba(255, 255, 255, 0.04); /* top edge highlight */
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 24px 80px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-/* Border Gradient: simulates light refraction on glass edge */
+/* Border Gradient: light refraction on glass edge */
 .calculator::before {
   content: "";
   position: absolute;
@@ -325,7 +255,6 @@ body::after {
   overflow: hidden;
 }
 
-/* Bottom gradient line separator */
 .display-area::after {
   content: "";
   position: absolute;
@@ -345,7 +274,7 @@ body::after {
 .display-expression {
   font-family: var(--font-mono);
   font-size: 13px;
-  color: var(--text-muted); /* 35% opacity — secondary info */
+  color: var(--text-muted);
   min-height: 20px;
   text-align: right;
   word-break: break-all;
@@ -357,7 +286,7 @@ body::after {
   font-family: var(--font-mono);
   font-size: 42px;
   font-weight: 300;
-  color: var(--text-value); /* 95% — primary data */
+  color: var(--text-value);
   text-align: right;
   min-height: 52px;
   line-height: 1.2;
@@ -371,28 +300,6 @@ body::after {
   color: var(--accent-red);
   animation: glitchText 0.6s ease-in-out;
   text-shadow: 0 0 20px rgba(255, 23, 68, 0.4);
-}
-
-@keyframes glitchText {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  10% {
-    transform: translateX(-4px) skewX(-3deg);
-  }
-  20% {
-    transform: translateX(4px) skewX(3deg);
-  }
-  30% {
-    transform: translateX(-3px);
-  }
-  40% {
-    transform: translateX(3px);
-  }
-  50% {
-    transform: translateX(-1px);
-  }
 }
 
 /* ============================================================
@@ -473,7 +380,6 @@ body::after {
   outline: none;
   z-index: 1;
 
-  /* Advanced glass background */
   background:
     radial-gradient(
       circle at var(--mouse-x) var(--mouse-y),
@@ -484,17 +390,15 @@ body::after {
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
 
-  /* Multi-layer shadows */
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.3),
-    /* tight definition */ 0 4px 16px rgba(0, 0, 0, 0.2),
-    /* medium elevation */ inset 0 1px 0 rgba(255, 255, 255, 0.05); /* top highlight */
+    0 4px 16px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 
-  /* Organic transition */
   transition: var(--transition-bio);
 }
 
-/* Border Gradient for every button — light refraction simulation */
+/* Border Gradient — light refraction */
 .calc-btn::after {
   content: "";
   position: absolute;
@@ -615,145 +519,6 @@ body::after {
 }
 
 /* ============================================================
-   FITNESS GLOW RING — Conic gradient on high-fitness buttons
-   ============================================================ */
-.calc-btn::before {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: 20px;
-  background: conic-gradient(
-    from 0deg,
-    transparent,
-    var(--accent-cyan),
-    transparent,
-    var(--accent-magenta),
-    transparent
-  );
-  opacity: 0;
-  z-index: -1;
-  transition: opacity 0.6s ease;
-  animation: glowSpin 4s linear infinite;
-}
-
-.calc-btn.high-fitness::before {
-  opacity: 0.4;
-}
-
-@keyframes glowSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ============================================================
-   RADIAL FITNESS INDICATOR — SVG ring on each button
-   ============================================================ */
-.fitness-ring {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  width: 18px;
-  height: 18px;
-  pointer-events: none;
-  z-index: 6;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  filter: drop-shadow(0 0 3px var(--accent-cyan));
-}
-
-.fitness-ring.visible {
-  opacity: 1;
-}
-
-.fitness-ring-bg {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.06);
-  stroke-width: 2;
-}
-
-.fitness-ring-fill {
-  fill: none;
-  stroke: url(#fitnessGradient);
-  stroke-width: 2;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  transform-origin: center;
-  transform: rotate(-90deg);
-}
-
-/* ============================================================
-   MUTATION FAILED ANIMATION
-   ============================================================ */
-@keyframes mutationFailed {
-  0%,
-  100% {
-    transform: translateX(0) rotate(0deg);
-  }
-  10% {
-    transform: translateX(-6px) rotate(-2deg);
-  }
-  20% {
-    transform: translateX(6px) rotate(2deg);
-  }
-  30% {
-    transform: translateX(-5px) rotate(-1deg);
-  }
-  40% {
-    transform: translateX(5px) rotate(1deg);
-  }
-  50% {
-    transform: translateX(-3px);
-  }
-  60% {
-    transform: translateX(3px);
-  }
-  70% {
-    transform: translateX(-2px);
-  }
-  80% {
-    transform: translateX(2px);
-  }
-}
-
-.calc-btn.mutation-failed {
-  animation: mutationFailed 0.7s ease-in-out;
-}
-
-.calc-btn.mutation-failed::after {
-  background: linear-gradient(
-    160deg,
-    rgba(255, 23, 68, 0.35) 0%,
-    rgba(255, 23, 68, 0.1) 100%
-  ) !important;
-}
-
-/* ============================================================
-   EVOLUTION FLASH
-   ============================================================ */
-@keyframes evolutionFlash {
-  0% {
-    box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.3),
-      0 0 0 0 rgba(0, 229, 255, 0.4);
-  }
-  50% {
-    box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.3),
-      0 0 30px 5px rgba(0, 229, 255, 0.12);
-  }
-  100% {
-    box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.3),
-      0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-}
-
-.calc-btn.evolving {
-  animation: evolutionFlash 1.2s ease-out;
-}
-
-/* ============================================================
    EVOLUTION NOTIFICATION
    ============================================================ */
 .evolution-notification {
@@ -767,24 +532,18 @@ body::after {
   color: var(--accent-cyan);
   z-index: 100;
   pointer-events: none;
-  /* Advanced glass */
   background: rgba(6, 6, 16, 0.85);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-radius: 16px;
   border: none;
-  position: relative;
-  /* Multi-layer shadow */
   box-shadow:
     0 2px 8px rgba(0, 0, 0, 0.4),
     0 8px 32px rgba(0, 0, 0, 0.3),
     var(--glow-cyan);
-  /* Fix position */
-  position: fixed;
   transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
-/* Border gradient on notification */
 .evolution-notification::before {
   content: "";
   position: absolute;
@@ -824,7 +583,6 @@ body::after {
     width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
     opacity 0.4s ease;
   position: relative;
-  /* Glass */
   background: linear-gradient(
     170deg,
     rgba(14, 14, 28, 0.92) 0%,
@@ -832,14 +590,12 @@ body::after {
   );
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  /* Shadows */
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.3),
     0 8px 32px rgba(0, 0, 0, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
-/* Border gradient */
 .dna-panel::before {
   content: "";
   position: absolute;
@@ -918,7 +674,7 @@ body::after {
   pointer-events: none;
 }
 
-/* Individual chromosome card in DNA panel */
+/* ── Chromosome Cards ──────────────────────────────────────── */
 .dna-chromo-card {
   padding: 8px 10px;
   margin-bottom: 6px;
@@ -1057,7 +813,6 @@ body::after {
   background: var(--accent-cyan);
   box-shadow: 0 0 4px var(--accent-cyan);
 }
-
 .lineage-dot-avg {
   background: var(--accent-magenta);
   box-shadow: 0 0 4px var(--accent-magenta);
@@ -1083,12 +838,10 @@ body::after {
   font-size: 16px;
   flex-shrink: 0;
 }
-
 .lineage-champion-info {
   flex: 1;
   min-width: 0;
 }
-
 .lineage-champion-label {
   font-family: var(--font-mono);
   font-size: 14px;
@@ -1096,13 +849,11 @@ body::after {
   color: var(--text-value);
   display: block;
 }
-
 .lineage-champion-desc {
   font-family: var(--font-mono);
   font-size: 8px;
   color: var(--text-muted);
 }
-
 .lineage-champion-fitness {
   font-family: var(--font-mono);
   font-size: 10px;
@@ -1199,7 +950,6 @@ body::after {
   height: 34px;
   border-radius: 17px;
   opacity: 1;
-  /* Glass + border gradient approach */
   background: rgba(255, 23, 68, 0.08);
   box-shadow:
     0 2px 8px rgba(0, 0, 0, 0.3),
@@ -1247,16 +997,6 @@ body::after {
   height: 8px;
   border-radius: 1px;
   animation: dnaFloat 8s ease-in-out infinite;
-}
-
-@keyframes dnaFloat {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(20px);
-  }
 }
 
 /* ============================================================
