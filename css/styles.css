@@ -1,11 +1,16 @@
 /* ============================================================
-   DESIGN SYSTEM v3 — Darwinian Calculator
+   DESIGN SYSTEM v3.1 — Darwinian Calculator
    Aesthetic: Bio-organic, advanced glassmorphism, dark mode
 
    Architecture:
-     abstracts/_variables.css   — Design tokens, CSS custom properties
-     animations/_evolution.css  — @keyframes, fitness indicators, glow rings
+     abstracts/_variables.css   — Design tokens (rem/clamp), touch overrides
+     animations/_evolution.css  — @keyframes, fitness indicators, a11y guards
      styles.css (this file)     — Components, layout, surfaces
+
+   Performance:
+     • rem/clamp units throughout for overflow-safe scaling
+     • Touch-optimized via vars set in _variables.css
+     • Heavy backdrop-filter uses var(--blur-*) tokens
    ============================================================ */
 
 @import url("./abstracts/_variables.css");
@@ -31,6 +36,7 @@ body {
 
 body {
   font-family: var(--font-display);
+  font-size: var(--fs-body);
   background: var(--bg-primary);
   color: var(--text-primary);
   display: flex;
@@ -60,17 +66,17 @@ body::after {
   inset: 0;
   background:
     radial-gradient(
-      ellipse 600px 400px at 15% 45%,
+      ellipse 37.5rem 25rem at 15% 45%,
       rgba(0, 229, 255, 0.05) 0%,
       transparent 70%
     ),
     radial-gradient(
-      ellipse 500px 350px at 85% 20%,
+      ellipse 31.25rem 21.875rem at 85% 20%,
       rgba(224, 64, 251, 0.04) 0%,
       transparent 70%
     ),
     radial-gradient(
-      ellipse 400px 300px at 50% 85%,
+      ellipse 25rem 18.75rem at 50% 85%,
       rgba(118, 255, 3, 0.025) 0%,
       transparent 70%
     );
@@ -84,15 +90,15 @@ body::after {
    ============================================================ */
 .header {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: var(--space-lg);
   z-index: 2;
   position: relative;
 }
 
 .header h1 {
-  font-size: 28px;
+  font-size: var(--fs-title);
   font-weight: 700;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.03em;
   background: linear-gradient(
     135deg,
     var(--accent-cyan) 0%,
@@ -101,15 +107,15 @@ body::after {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  margin-bottom: 4px;
-  filter: drop-shadow(0 0 20px rgba(0, 229, 255, 0.2));
+  margin-bottom: var(--space-xs);
+  filter: drop-shadow(0 0 1.25rem rgba(0, 229, 255, 0.2));
 }
 
 .header .subtitle {
-  font-size: 11px;
+  font-size: var(--fs-subtitle);
   color: var(--text-muted);
   font-family: var(--font-mono);
-  letter-spacing: 3px;
+  letter-spacing: 0.19em;
   text-transform: uppercase;
 }
 
@@ -118,26 +124,27 @@ body::after {
    ============================================================ */
 .stats-bar {
   display: flex;
-  gap: 12px;
+  gap: var(--space-md);
   justify-content: center;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-md);
   z-index: 2;
   position: relative;
+  flex-wrap: wrap;
 }
 
 .stat-item {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  gap: var(--space-xs);
+  font-size: var(--fs-small);
   font-family: var(--font-mono);
   color: var(--text-secondary);
-  padding: 6px 14px;
-  border-radius: 20px;
+  padding: 0.375rem var(--space-md);
+  border-radius: var(--radius-lg);
   position: relative;
   background: rgba(255, 255, 255, 0.025);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: var(--blur-medium);
+  -webkit-backdrop-filter: var(--blur-medium);
   border: 1px solid transparent;
   background-clip: padding-box;
 }
@@ -146,7 +153,7 @@ body::after {
   content: "";
   position: absolute;
   inset: -1px;
-  border-radius: 21px;
+  border-radius: calc(var(--radius-lg) + 1px);
   background: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.08) 0%,
@@ -160,7 +167,7 @@ body::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   background: var(--bg-primary);
   z-index: -1;
 }
@@ -171,23 +178,23 @@ body::after {
 }
 
 .stat-item .dot {
-  width: 6px;
-  height: 6px;
+  width: 0.375rem;
+  height: 0.375rem;
   border-radius: 50%;
   animation: dotPulse 2.5s ease-in-out infinite;
 }
 
 .dot-cyan {
   background: var(--accent-cyan);
-  box-shadow: 0 0 6px var(--accent-cyan);
+  box-shadow: 0 0 0.375rem var(--accent-cyan);
 }
 .dot-magenta {
   background: var(--accent-magenta);
-  box-shadow: 0 0 6px var(--accent-magenta);
+  box-shadow: 0 0 0.375rem var(--accent-magenta);
 }
 .dot-lime {
   background: var(--accent-lime);
-  box-shadow: 0 0 6px var(--accent-lime);
+  box-shadow: 0 0 0.375rem var(--accent-lime);
 }
 
 /* ============================================================
@@ -195,7 +202,7 @@ body::after {
    ============================================================ */
 .app-layout {
   display: flex;
-  gap: 16px;
+  gap: 1rem;
   align-items: flex-start;
   z-index: 2;
   position: relative;
@@ -207,19 +214,19 @@ body::after {
 .calculator {
   width: var(--container-width);
   position: relative;
-  border-radius: 28px;
+  border-radius: var(--radius-xl);
   overflow: hidden;
   background: linear-gradient(
     165deg,
     rgba(18, 18, 32, 0.95) 0%,
     rgba(10, 10, 20, 0.98) 100%
   );
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: var(--blur-heavy);
+  -webkit-backdrop-filter: var(--blur-heavy);
   box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.4),
-    0 8px 32px rgba(0, 0, 0, 0.35),
-    0 24px 80px rgba(0, 0, 0, 0.3),
+    0 0.125rem 0.25rem rgba(0, 0, 0, 0.4),
+    0 0.5rem 2rem rgba(0, 0, 0, 0.35),
+    0 1.5rem 5rem rgba(0, 0, 0, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
@@ -228,7 +235,7 @@ body::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 28px;
+  border-radius: var(--radius-xl);
   padding: 1px;
   background: linear-gradient(
     160deg,
@@ -250,7 +257,7 @@ body::after {
    DISPLAY / SCREEN
    ============================================================ */
 .display-area {
-  padding: 24px 28px 14px;
+  padding: var(--space-lg) var(--space-xl) var(--space-md);
   position: relative;
   overflow: hidden;
 }
@@ -273,55 +280,55 @@ body::after {
 
 .display-expression {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-small);
   color: var(--text-muted);
-  min-height: 20px;
+  min-height: 1.25rem;
   text-align: right;
   word-break: break-all;
   transition: var(--transition-fast);
-  letter-spacing: 0.5px;
+  letter-spacing: 0.03em;
 }
 
 .display-result {
   font-family: var(--font-mono);
-  font-size: 42px;
+  font-size: var(--fs-display);
   font-weight: 300;
   color: var(--text-value);
   text-align: right;
-  min-height: 52px;
+  min-height: 3.25rem;
   line-height: 1.2;
   word-break: break-all;
   transition: var(--transition-smooth);
-  letter-spacing: -0.5px;
-  text-shadow: 0 0 30px rgba(255, 255, 255, 0.05);
+  letter-spacing: -0.03em;
+  text-shadow: 0 0 1.875rem rgba(255, 255, 255, 0.05);
 }
 
 .display-result.error {
   color: var(--accent-red);
   animation: glitchText 0.6s ease-in-out;
-  text-shadow: 0 0 20px rgba(255, 23, 68, 0.4);
+  text-shadow: 0 0 1.25rem rgba(255, 23, 68, 0.4);
 }
 
 /* ============================================================
    EVOLUTION PROGRESS BAR
    ============================================================ */
 .evolution-progress {
-  padding: 0 28px;
-  margin: 6px 0 2px;
+  padding: 0 var(--space-xl);
+  margin: var(--space-xs) 0 0.125rem;
 }
 
 .progress-track {
   width: 100%;
-  height: 3px;
+  height: 0.1875rem;
   background: rgba(255, 255, 255, 0.03);
-  border-radius: 2px;
+  border-radius: 0.125rem;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
   background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
-  border-radius: 2px;
+  border-radius: 0.125rem;
   transition: width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   position: relative;
 }
@@ -330,24 +337,24 @@ body::after {
   content: "";
   position: absolute;
   right: -1px;
-  top: -2px;
-  width: 7px;
-  height: 7px;
+  top: -0.125rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
   background: white;
   border-radius: 50%;
   box-shadow:
-    0 0 10px var(--accent-cyan),
-    0 0 20px rgba(0, 229, 255, 0.3);
+    0 0 0.625rem var(--accent-cyan),
+    0 0 1.25rem rgba(0, 229, 255, 0.3);
 }
 
 .progress-label {
   display: flex;
   justify-content: space-between;
-  font-size: 9px;
+  font-size: var(--fs-micro);
   font-family: var(--font-mono);
   color: var(--text-muted);
-  margin-top: 4px;
-  padding: 0 2px;
+  margin-top: var(--space-xs);
+  padding: 0 0.125rem;
 }
 
 /* ============================================================
@@ -357,13 +364,13 @@ body::after {
   position: relative;
   width: 100%;
   height: var(--container-height);
-  padding: 12px;
+  padding: 0.75rem;
   overflow: hidden;
 }
 
 /* ============================================================
    CALCULATOR BUTTON — Chromosome Cell
-   Multi-layer glass with border gradient + proximity illumination
+   Multi-layer glass + proximity illumination + border gradient
    ============================================================ */
 .calc-btn {
   position: absolute;
@@ -371,7 +378,7 @@ body::after {
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-family: var(--font-mono);
   font-weight: 500;
@@ -387,12 +394,12 @@ body::after {
       transparent 60%
     ),
     var(--surface-glass);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: var(--blur-medium);
+  -webkit-backdrop-filter: var(--blur-medium);
 
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 16px rgba(0, 0, 0, 0.2),
+    0 0.0625rem 0.125rem rgba(0, 0, 0, 0.3),
+    0 0.25rem 1rem rgba(0, 0, 0, 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
 
   transition: var(--transition-bio);
@@ -403,7 +410,7 @@ body::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   padding: 1px;
   background: linear-gradient(
     160deg,
@@ -429,8 +436,8 @@ body::after {
     ),
     var(--surface-glass-hover);
   box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.3),
-    0 8px 28px rgba(0, 0, 0, 0.25),
+    0 0.125rem 0.25rem rgba(0, 0, 0, 0.3),
+    0 0.5rem 1.75rem rgba(0, 0, 0, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   z-index: 5;
 }
@@ -493,7 +500,7 @@ body::after {
     ),
     linear-gradient(135deg, rgba(0, 229, 255, 0.1), rgba(224, 64, 251, 0.1));
   color: var(--accent-cyan);
-  font-size: 22px !important;
+  font-size: 1.375rem !important;
 }
 .calc-btn[data-type="equals"]::after {
   background: linear-gradient(
@@ -523,23 +530,23 @@ body::after {
    ============================================================ */
 .evolution-notification {
   position: fixed;
-  top: 24px;
+  top: var(--space-lg);
   left: 50%;
-  transform: translateX(-50%) translateY(-120px);
-  padding: 12px 24px;
+  transform: translateX(-50%) translateY(-7.5rem);
+  padding: 0.75rem var(--space-lg);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-small);
   color: var(--accent-cyan);
   z-index: 100;
   pointer-events: none;
   background: rgba(6, 6, 16, 0.85);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-radius: 16px;
+  backdrop-filter: var(--blur-heavy);
+  -webkit-backdrop-filter: var(--blur-heavy);
+  border-radius: 1rem;
   border: none;
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.4),
-    0 8px 32px rgba(0, 0, 0, 0.3),
+    0 0.125rem 0.5rem rgba(0, 0, 0, 0.4),
+    0 0.5rem 2rem rgba(0, 0, 0, 0.3),
     var(--glow-cyan);
   transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
@@ -548,7 +555,7 @@ body::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 16px;
+  border-radius: 1rem;
   padding: 1px;
   background: linear-gradient(
     135deg,
@@ -568,16 +575,16 @@ body::after {
 }
 
 .evolution-notification .evo-icon {
-  margin-right: 8px;
+  margin-right: var(--space-sm);
 }
 
 /* ============================================================
    DNA PANEL — Collapsible Sidebar
    ============================================================ */
 .dna-panel {
-  width: 200px;
-  max-height: 660px;
-  border-radius: 20px;
+  width: 12.5rem;
+  max-height: 41.25rem;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   transition:
     width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
@@ -588,11 +595,11 @@ body::after {
     rgba(14, 14, 28, 0.92) 0%,
     rgba(8, 8, 18, 0.96) 100%
   );
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: var(--blur-heavy);
+  -webkit-backdrop-filter: var(--blur-heavy);
   box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.3),
-    0 8px 32px rgba(0, 0, 0, 0.25),
+    0 0.125rem 0.25rem rgba(0, 0, 0, 0.3),
+    0 0.5rem 2rem rgba(0, 0, 0, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
@@ -600,7 +607,7 @@ body::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   padding: 1px;
   background: linear-gradient(
     170deg,
@@ -617,14 +624,14 @@ body::after {
 }
 
 .dna-panel.collapsed {
-  width: 44px;
+  width: 2.75rem;
 }
 
 .dna-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px 10px;
+  padding: var(--space-md) 1rem var(--space-sm);
   cursor: pointer;
   user-select: none;
   transition: background 0.2s ease;
@@ -636,9 +643,9 @@ body::after {
 
 .dna-panel-title {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--text-secondary);
-  letter-spacing: 2px;
+  letter-spacing: 0.125em;
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
@@ -650,7 +657,7 @@ body::after {
 }
 
 .dna-panel-toggle {
-  font-size: 14px;
+  font-size: var(--fs-body);
   color: var(--text-muted);
   transition: transform 0.3s ease;
   flex-shrink: 0;
@@ -661,9 +668,9 @@ body::after {
 }
 
 .dna-panel-body {
-  padding: 0 14px 14px;
+  padding: 0 var(--space-md) var(--space-md);
   overflow-y: auto;
-  max-height: 600px;
+  max-height: 37.5rem;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.06) transparent;
   transition: opacity 0.3s ease;
@@ -676,9 +683,9 @@ body::after {
 
 /* ── Chromosome Cards ──────────────────────────────────────── */
 .dna-chromo-card {
-  padding: 8px 10px;
-  margin-bottom: 6px;
-  border-radius: 10px;
+  padding: var(--space-sm) var(--space-sm);
+  margin-bottom: var(--space-xs);
+  border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.04);
   transition: var(--transition-fast);
@@ -693,53 +700,53 @@ body::after {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-xs);
 }
 
 .dna-chromo-label {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--text-value);
 }
 
 .dna-chromo-fitness {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--accent-cyan);
   opacity: 0.8;
 }
 
 .dna-chromo-bar {
   width: 100%;
-  height: 3px;
+  height: 0.1875rem;
   background: rgba(255, 255, 255, 0.04);
-  border-radius: 2px;
+  border-radius: 0.125rem;
   overflow: hidden;
-  margin-top: 4px;
+  margin-top: var(--space-xs);
 }
 
 .dna-chromo-bar-fill {
   height: 100%;
-  border-radius: 2px;
+  border-radius: 0.125rem;
   background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
   transition: width 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
 .dna-chromo-genes {
   display: flex;
-  gap: 6px;
-  margin-top: 5px;
+  gap: var(--space-xs);
+  margin-top: 0.3125rem;
   flex-wrap: wrap;
 }
 
 .dna-gene-tag {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 0.5rem;
   color: var(--text-muted);
   background: rgba(255, 255, 255, 0.03);
-  padding: 2px 6px;
-  border-radius: 6px;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.375rem;
   white-space: nowrap;
 }
 
@@ -751,9 +758,9 @@ body::after {
    LINEAGE VISUALIZATION — Sparkline & Mutation History
    ============================================================ */
 .lineage-section {
-  margin-bottom: 12px;
-  padding: 10px;
-  border-radius: 10px;
+  margin-bottom: 0.75rem;
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
   background: rgba(0, 229, 255, 0.03);
   border: 1px solid rgba(0, 229, 255, 0.06);
 }
@@ -762,70 +769,70 @@ body::after {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-sm);
 }
 
 .lineage-title {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   font-weight: 600;
   color: var(--text-secondary);
-  letter-spacing: 0.5px;
+  letter-spacing: 0.03em;
 }
 
 .lineage-gens {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 0.5rem;
   color: var(--text-muted);
 }
 
 .lineage-canvas {
   width: 100%;
-  height: 60px;
-  border-radius: 6px;
+  height: 3.75rem;
+  border-radius: 0.375rem;
   background: rgba(0, 0, 0, 0.2);
   display: block;
 }
 
 .lineage-legend {
   display: flex;
-  gap: 12px;
-  margin-top: 6px;
+  gap: 0.75rem;
+  margin-top: var(--space-xs);
   justify-content: center;
 }
 
 .lineage-legend-item {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-xs);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 0.5rem;
   color: var(--text-muted);
 }
 
 .lineage-dot {
-  width: 5px;
-  height: 5px;
+  width: 0.3125rem;
+  height: 0.3125rem;
   border-radius: 50%;
 }
 
 .lineage-dot-max {
   background: var(--accent-cyan);
-  box-shadow: 0 0 4px var(--accent-cyan);
+  box-shadow: 0 0 0.25rem var(--accent-cyan);
 }
 .lineage-dot-avg {
   background: var(--accent-magenta);
-  box-shadow: 0 0 4px var(--accent-magenta);
+  box-shadow: 0 0 0.25rem var(--accent-magenta);
 }
 
 /* Champion Banner */
 .lineage-champion {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  margin-bottom: 8px;
-  border-radius: 10px;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  margin-bottom: var(--space-sm);
+  border-radius: var(--radius-sm);
   background: linear-gradient(
     135deg,
     rgba(255, 171, 0, 0.06),
@@ -835,7 +842,7 @@ body::after {
 }
 
 .lineage-champion-icon {
-  font-size: 16px;
+  font-size: 1rem;
   flex-shrink: 0;
 }
 .lineage-champion-info {
@@ -844,19 +851,19 @@ body::after {
 }
 .lineage-champion-label {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: var(--fs-body);
   font-weight: 700;
   color: var(--text-value);
   display: block;
 }
 .lineage-champion-desc {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 0.5rem;
   color: var(--text-muted);
 }
 .lineage-champion-fitness {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--accent-amber);
   font-weight: 600;
   flex-shrink: 0;
@@ -865,19 +872,19 @@ body::after {
 /* Mutation Log */
 .lineage-log-title {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   color: var(--text-secondary);
-  margin-bottom: 6px;
-  letter-spacing: 0.5px;
+  margin-bottom: var(--space-xs);
+  letter-spacing: 0.03em;
 }
 
 .lineage-log-entry {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 6px;
-  margin-bottom: 3px;
-  border-radius: 6px;
+  gap: var(--space-xs);
+  padding: var(--space-xs) 0.375rem;
+  margin-bottom: 0.1875rem;
+  border-radius: 0.375rem;
   background: rgba(255, 255, 255, 0.015);
   transition: var(--transition-fast);
 }
@@ -888,18 +895,18 @@ body::after {
 
 .lineage-log-gen {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   font-weight: 600;
   color: var(--accent-cyan);
   background: rgba(0, 229, 255, 0.08);
-  padding: 1px 5px;
-  border-radius: 4px;
+  padding: 0.0625rem 0.3125rem;
+  border-radius: var(--space-xs);
   flex-shrink: 0;
 }
 
 .lineage-log-detail {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 0.5rem;
   color: var(--text-secondary);
   flex: 1;
   min-width: 0;
@@ -910,7 +917,7 @@ body::after {
 
 .lineage-log-time {
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 0.4375rem;
   color: var(--text-muted);
   flex-shrink: 0;
 }
@@ -918,7 +925,7 @@ body::after {
 /* Separator */
 .dna-separator {
   height: 1px;
-  margin: 10px 0;
+  margin: var(--space-sm) 0;
   background: linear-gradient(
     90deg,
     transparent,
@@ -932,10 +939,10 @@ body::after {
    ============================================================ */
 .reset-btn {
   position: fixed;
-  bottom: 12px;
-  right: 12px;
-  width: 8px;
-  height: 8px;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.02);
   border: none;
@@ -946,20 +953,20 @@ body::after {
 }
 
 .reset-btn:hover {
-  width: 130px;
-  height: 34px;
-  border-radius: 17px;
+  width: 8.125rem;
+  height: 2.125rem;
+  border-radius: 1.0625rem;
   opacity: 1;
   background: rgba(255, 23, 68, 0.08);
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.3),
-    0 0 16px rgba(255, 23, 68, 0.1);
+    0 0.125rem 0.5rem rgba(0, 0, 0, 0.3),
+    0 0 1rem rgba(255, 23, 68, 0.1);
 }
 
 .reset-btn:hover::after {
   content: "↻ Reset Evolutivo";
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   color: var(--accent-red);
   white-space: nowrap;
 }
@@ -983,8 +990,8 @@ body::after {
 .dna-helix {
   position: fixed;
   top: 0;
-  right: 40px;
-  width: 30px;
+  right: 2.5rem;
+  width: 1.875rem;
   height: 100%;
   opacity: 0.03;
   z-index: 0;
@@ -993,9 +1000,9 @@ body::after {
 
 .dna-strand {
   position: absolute;
-  width: 2px;
-  height: 8px;
-  border-radius: 1px;
+  width: 0.125rem;
+  height: 0.5rem;
+  border-radius: 0.0625rem;
   animation: dnaFloat 8s ease-in-out infinite;
 }
 
@@ -1010,30 +1017,101 @@ body::after {
 }
 
 /* ============================================================
-   RESPONSIVE
+   RESPONSIVE — Mobile Adaptation
+   
+   STRATEGY: The evolution engine computes absolute positions
+   for a fixed 396×508 canvas. Instead of recalculating, we
+   CSS-scale the entire button container to fit mobile viewports
+   using transform: scale(). This preserves the organic layout.
    ============================================================ */
-@media (max-width: 700px) {
+@media (max-width: 43.75rem) {
+  body {
+    justify-content: flex-start;
+    padding-top: var(--space-lg);
+  }
+
   .app-layout {
     flex-direction: column;
     align-items: center;
+    gap: var(--space-md);
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
   }
+
+  .calculator {
+    width: min(96vw, var(--container-width));
+    max-width: 96vw;
+    overflow: hidden;
+  }
+
+  /* Scale down the absolute-positioned button grid to fit */
+  .button-container {
+    --mobile-scale: min(1, calc((96vw - 1.5rem) / 26.25rem));
+    transform: scale(var(--mobile-scale));
+    transform-origin: top left;
+    /* Adjust height to account for scaling so parent doesn't overflow */
+    margin-bottom: calc((var(--mobile-scale) - 1) * var(--container-height));
+  }
+
   .dna-panel {
-    width: 90vw;
-    max-height: 200px;
+    width: min(96vw, 90vw);
+    max-height: 15rem;
+    overflow-y: auto;
   }
+
   .dna-panel.collapsed {
-    width: 90vw;
-    max-height: 44px;
+    width: min(96vw, 90vw);
+    max-height: 2.75rem;
   }
-  :root {
-    --container-width: 96vw;
-    --container-height: 480px;
+
+  .header {
+    margin-bottom: var(--space-md);
   }
+
   .header h1 {
-    font-size: 22px;
+    font-size: var(--fs-title);
   }
+
   .stats-bar {
-    gap: 8px;
-    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: 0 var(--space-sm);
+  }
+
+  .stat-item {
+    padding: var(--space-xs) var(--space-sm);
+    font-size: var(--fs-micro);
+  }
+
+  .display-area {
+    padding: var(--space-md) var(--space-lg) var(--space-sm);
+  }
+
+  .display-result {
+    min-height: 2.5rem;
+  }
+}
+
+/* ============================================================
+   TOUCH DEVICES — Lightweight surfaces
+   ============================================================ */
+@media (hover: none) {
+  /* Reduce multi-layer shadows to single layer on mobile */
+  .calculator {
+    box-shadow: 0 0.25rem 1.5rem rgba(0, 0, 0, 0.4);
+  }
+
+  .calc-btn {
+    box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.3);
+  }
+
+  /* Hide DNA helix decoration on mobile */
+  .dna-helix {
+    display: none;
+  }
+
+  /* Disable noise texture overlay (saves a composite layer) */
+  body::before {
+    display: none;
   }
 }

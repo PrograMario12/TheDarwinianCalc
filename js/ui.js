@@ -29,14 +29,24 @@ export class UIManager {
     this.particles = [];
     this.particleCtx = null;
 
-    // Proximity illumination state (rAF-throttled)
+    // ── Device capability detection ──
+    this._isTouchDevice = window.matchMedia("(hover: none)").matches;
+    this._prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    // Proximity illumination state (rAF-throttled, desktop only)
     this._proximityRAF = null;
     this._lastPointerEvent = null;
 
     this._setupParticleSystem();
     this._setupDNAHelix();
     this._setupDNAPanelToggle();
-    this._setupProximityIllumination();
+
+    // Skip proximity illumination on touch devices (no hover cursor)
+    if (!this._isTouchDevice) {
+      this._setupProximityIllumination();
+    }
   }
 
   // ────────────────────────────────────────────────────────────
@@ -522,6 +532,9 @@ export class UIManager {
   }
 
   emitEvolutionParticles() {
+    // Skip particles entirely if user prefers reduced motion
+    if (this._prefersReducedMotion) return;
+
     const calcEl = document.querySelector(".calculator");
     if (!calcEl) return;
 
@@ -529,8 +542,11 @@ export class UIManager {
     const cx = calcRect.left + calcRect.width / 2;
     const cy = calcRect.top + calcRect.height / 2;
 
-    for (let i = 0; i < 35; i++) {
-      const angle = (Math.PI * 2 * i) / 35 + Math.random() * 0.3;
+    // Reduce particle count on touch devices (GPU budget)
+    const count = this._isTouchDevice ? 12 : 35;
+
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
       const speed = 1.5 + Math.random() * 3;
       this.particles.push({
         x: cx,
