@@ -1,0 +1,634 @@
+/* ============================================================
+   DESIGN SYSTEM — Darwinian Calculator
+   Aesthetic: Bio-organic, glassmorphism, dark mode
+   ============================================================ */
+
+:root {
+  /* — Color Palette — */
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #12121a;
+  --bg-tertiary: #1a1a28;
+  --surface-glass: rgba(255, 255, 255, 0.04);
+  --surface-glass-hover: rgba(255, 255, 255, 0.08);
+  --surface-glass-active: rgba(255, 255, 255, 0.12);
+
+  --text-primary: #e8e6f0;
+  --text-secondary: #9896a8;
+  --text-muted: #5c5a6e;
+
+  --accent-cyan: #00e5ff;
+  --accent-magenta: #e040fb;
+  --accent-lime: #76ff03;
+  --accent-amber: #ffab00;
+  --accent-red: #ff1744;
+
+  --glow-cyan: 0 0 20px rgba(0, 229, 255, 0.3);
+
+  /* — Typography — */
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* — Transitions — */
+  --transition-bio: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --transition-smooth: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --transition-fast: all 0.2s ease-out;
+
+  /* — Dimensions — */
+  --container-width: 420px;
+  --container-height: 520px;
+}
+
+/* — Global Reset — */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-display);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* — Animated Background Particles — */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(
+      ellipse at 20% 50%,
+      rgba(0, 229, 255, 0.04) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 80% 20%,
+      rgba(224, 64, 251, 0.03) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 50% 80%,
+      rgba(118, 255, 3, 0.02) 0%,
+      transparent 50%
+    );
+  pointer-events: none;
+  z-index: 0;
+  animation: bgPulse 12s ease-in-out infinite alternate;
+}
+
+@keyframes bgPulse {
+  0% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.7;
+  }
+}
+
+/* — Header — */
+.header {
+  text-align: center;
+  margin-bottom: 24px;
+  z-index: 2;
+  position: relative;
+}
+
+.header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  background: linear-gradient(
+    135deg,
+    var(--accent-cyan),
+    var(--accent-magenta)
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 4px;
+}
+
+.header .subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* — Evolution Stats Bar — */
+.stats-bar {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 16px;
+  z-index: 2;
+  position: relative;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  background: var(--surface-glass);
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+}
+
+.stat-item .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: dotPulse 2s ease-in-out infinite;
+}
+
+.dot-cyan {
+  background: var(--accent-cyan);
+}
+.dot-magenta {
+  background: var(--accent-magenta);
+}
+.dot-lime {
+  background: var(--accent-lime);
+}
+
+@keyframes dotPulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+}
+
+/* — Calculator Shell — */
+.calculator {
+  width: var(--container-width);
+  background: var(--bg-secondary);
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 4px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+  z-index: 2;
+  position: relative;
+  backdrop-filter: blur(20px);
+}
+
+/* — Display / Screen — */
+.display-area {
+  padding: 24px 28px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  position: relative;
+  overflow: hidden;
+}
+
+.display-area::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 229, 255, 0.3),
+    transparent
+  );
+}
+
+.display-expression {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-muted);
+  min-height: 22px;
+  text-align: right;
+  word-break: break-all;
+  transition: var(--transition-fast);
+}
+
+.display-result {
+  font-family: var(--font-mono);
+  font-size: 40px;
+  font-weight: 300;
+  color: var(--text-primary);
+  text-align: right;
+  min-height: 52px;
+  line-height: 1.2;
+  word-break: break-all;
+  transition: var(--transition-smooth);
+}
+
+.display-result.error {
+  color: var(--accent-red);
+  animation: glitchText 0.6s ease-in-out;
+}
+
+@keyframes glitchText {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10% {
+    transform: translateX(-3px) skewX(-2deg);
+  }
+  20% {
+    transform: translateX(3px) skewX(2deg);
+  }
+  30% {
+    transform: translateX(-2px);
+  }
+  40% {
+    transform: translateX(2px);
+  }
+  50% {
+    transform: translateX(-1px);
+  }
+}
+
+/* — Evolution Progress Indicator — */
+.evolution-progress {
+  padding: 0 28px;
+  margin: 8px 0 4px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+  border-radius: 2px;
+  transition: width 0.4s ease-out;
+  position: relative;
+}
+
+.progress-fill::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -1px;
+  width: 6px;
+  height: 5px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent-cyan);
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  margin-top: 4px;
+  padding: 0 2px;
+}
+
+/* — Button Container (Organic / Absolute Positioning) — */
+.button-container {
+  position: relative;
+  width: 100%;
+  height: var(--container-height);
+  padding: 12px;
+  overflow: hidden;
+}
+
+/* — Calculator Button (Chromosome) — */
+.calc-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 18px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  user-select: none;
+  transition: var(--transition-bio);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  outline: none;
+  z-index: 1;
+}
+
+.calc-btn:hover {
+  background: var(--surface-glass-hover);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  z-index: 5;
+}
+
+.calc-btn:active {
+  background: var(--surface-glass-active);
+  transform: scale(0.94);
+  transition: transform 0.1s ease-out;
+}
+
+/* Button type accents */
+.calc-btn[data-type="number"] {
+  border-color: rgba(0, 229, 255, 0.08);
+}
+.calc-btn[data-type="number"]:hover {
+  border-color: rgba(0, 229, 255, 0.25);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.08);
+}
+
+.calc-btn[data-type="operator"] {
+  border-color: rgba(224, 64, 251, 0.12);
+  color: var(--accent-magenta);
+}
+.calc-btn[data-type="operator"]:hover {
+  border-color: rgba(224, 64, 251, 0.3);
+  box-shadow: 0 0 16px rgba(224, 64, 251, 0.12);
+}
+
+.calc-btn[data-type="function"] {
+  border-color: rgba(255, 171, 0, 0.1);
+  color: var(--accent-amber);
+}
+.calc-btn[data-type="function"]:hover {
+  border-color: rgba(255, 171, 0, 0.25);
+  box-shadow: 0 0 16px rgba(255, 171, 0, 0.1);
+}
+
+.calc-btn[data-type="equals"] {
+  background: linear-gradient(
+    135deg,
+    rgba(0, 229, 255, 0.15),
+    rgba(224, 64, 251, 0.15)
+  );
+  border-color: rgba(0, 229, 255, 0.2);
+  color: var(--accent-cyan);
+  font-size: 22px !important;
+}
+.calc-btn[data-type="equals"]:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(0, 229, 255, 0.25),
+    rgba(224, 64, 251, 0.25)
+  );
+  box-shadow: var(--glow-cyan);
+}
+
+.calc-btn[data-type="clear"] {
+  border-color: rgba(255, 23, 68, 0.12);
+  color: var(--accent-red);
+}
+.calc-btn[data-type="clear"]:hover {
+  border-color: rgba(255, 23, 68, 0.3);
+  box-shadow: 0 0 16px rgba(255, 23, 68, 0.1);
+}
+
+/* — Fitness Glow Ring (visible on high-fitness buttons) — */
+.calc-btn::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 20px;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    var(--accent-cyan),
+    transparent,
+    var(--accent-magenta),
+    transparent
+  );
+  opacity: 0;
+  z-index: -1;
+  transition: opacity 0.6s ease;
+  animation: glowSpin 4s linear infinite;
+}
+
+.calc-btn.high-fitness::before {
+  opacity: 0.35;
+}
+
+@keyframes glowSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* — Mutation Failed Animation — */
+@keyframes mutationFailed {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+    border-color: rgba(255, 23, 68, 0.4);
+  }
+  10% {
+    transform: translateX(-6px) rotate(-2deg);
+  }
+  20% {
+    transform: translateX(6px) rotate(2deg);
+  }
+  30% {
+    transform: translateX(-5px) rotate(-1deg);
+  }
+  40% {
+    transform: translateX(5px) rotate(1deg);
+  }
+  50% {
+    transform: translateX(-3px);
+  }
+  60% {
+    transform: translateX(3px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+.calc-btn.mutation-failed {
+  animation: mutationFailed 0.7s ease-in-out;
+  border-color: var(--accent-red) !important;
+  box-shadow: 0 0 20px rgba(255, 23, 68, 0.3) !important;
+}
+
+/* — Evolution Flash (when layout recalculates) — */
+@keyframes evolutionFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 30px 5px rgba(0, 229, 255, 0.15);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.calc-btn.evolving {
+  animation: evolutionFlash 1s ease-out;
+}
+
+/* — Evolution Notification — */
+.evolution-notification {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: rgba(10, 10, 15, 0.9);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 16px;
+  padding: 12px 24px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-cyan);
+  backdrop-filter: blur(20px);
+  z-index: 100;
+  transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  box-shadow: var(--glow-cyan);
+  pointer-events: none;
+}
+
+.evolution-notification.visible {
+  transform: translateX(-50%) translateY(0);
+}
+
+.evolution-notification .evo-icon {
+  margin-right: 8px;
+}
+
+/* — Hidden Reset Button — */
+.reset-btn {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.03);
+  border: none;
+  cursor: pointer;
+  z-index: 50;
+  transition: var(--transition-smooth);
+  opacity: 0.15;
+}
+
+.reset-btn:hover {
+  width: 120px;
+  height: 32px;
+  border-radius: 16px;
+  background: rgba(255, 23, 68, 0.1);
+  border: 1px solid rgba(255, 23, 68, 0.3);
+  opacity: 1;
+}
+
+.reset-btn:hover::after {
+  content: "↻ Reset Evolutivo";
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent-red);
+  white-space: nowrap;
+}
+
+.reset-btn:active {
+  background: rgba(255, 23, 68, 0.25);
+}
+
+/* — Generation Burst Particles (Canvas overlay) — */
+#particleCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 99;
+}
+
+/* — DNA Helix Background Decoration — */
+.dna-helix {
+  position: fixed;
+  top: 0;
+  right: 40px;
+  width: 30px;
+  height: 100%;
+  opacity: 0.04;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.dna-strand {
+  position: absolute;
+  width: 2px;
+  height: 8px;
+  background: var(--accent-cyan);
+  border-radius: 1px;
+  animation: dnaFloat 8s ease-in-out infinite;
+}
+
+@keyframes dnaFloat {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(20px);
+  }
+}
+
+/* — Responsive — */
+@media (max-width: 460px) {
+  :root {
+    --container-width: 96vw;
+    --container-height: 480px;
+  }
+  .header h1 {
+    font-size: 22px;
+  }
+  .stats-bar {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}
