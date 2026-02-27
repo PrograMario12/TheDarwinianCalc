@@ -4,22 +4,27 @@ import { EvolutionEngine } from "./engine.js";
 import { Calculator } from "./calculator.js";
 import { UIManager } from "./ui.js";
 
+/**
+ * App — Main Orchestrator
+ *
+ * Coordinates: UI rendering, genetic engine, calculator logic,
+ * persistence, and user input (pointer + keyboard).
+ */
 class App {
   constructor() {
     this.chromosomes = {};
     this.totalInteractions = 0;
     this.generation = 1;
-
     this.buttonHoverTimestamp = {};
 
     this.ui = new UIManager();
-    this.calculator = new Calculator(() => this.handleMutationFailed());
+    this.calculator = new Calculator(() => this._handleMutationFailed());
 
-    this.init();
-    this.attachEventListeners();
+    this._init();
+    this._attachEventListeners();
   }
 
-  init() {
+  _init() {
     const saved = StorageSettings.load();
     if (saved) {
       this.chromosomes = saved.chromosomes;
@@ -31,73 +36,80 @@ class App {
 
     this.ui.createButtons(
       this.chromosomes,
-      this.onHover.bind(this),
-      this.onClick.bind(this),
+      this._onHover.bind(this),
+      this._onClick.bind(this),
     );
-    this.updateScreen();
+    this._updateScreen();
+    this.ui.renderDNAPanel(this.chromosomes);
   }
 
-  onHover(btnId) {
+  // ── Interaction Handlers ──────────────────────────────────
+
+  _onHover(btnId) {
     this.buttonHoverTimestamp[btnId] = performance.now();
   }
 
-  onClick(btnId) {
+  _onClick(btnId) {
     const chromo = this.chromosomes[btnId];
     if (!chromo) return;
 
-    // 1. Update Chromosome Genes
+    // Update chromosome genes
     chromo.clicks++;
     this.totalInteractions++;
 
+    // Reaction time tracking
     const hoverTime = this.buttonHoverTimestamp[btnId];
     if (hoverTime) {
-      const reactionMs = performance.now() - hoverTime;
-      chromo.totalReactionTime += reactionMs;
+      chromo.totalReactionTime += performance.now() - hoverTime;
       chromo.reactionSamples++;
       delete this.buttonHoverTimestamp[btnId];
     }
     chromo.fitness = EvolutionEngine.calculateFitness(chromo);
 
-    // 2. Perform math
-    const calcState = this.calculator.handleInput(chromo.value);
+    // Calculator math
+    this.calculator.handleInput(chromo.value);
 
-    // 3. Trigger evolution if needed
+    // Evolution check
     if (this.totalInteractions % CONFIG.EVOLUTION_INTERVAL === 0) {
-      this.triggerEvolution();
+      this._triggerEvolution();
     } else {
-      this.saveState();
-      this.updateScreen();
+      this._saveState();
+      this._updateScreen();
     }
   }
 
-  triggerEvolution() {
+  // ── Evolution ─────────────────────────────────────────────
+
+  _triggerEvolution() {
     this.generation++;
 
-    // Abstracted away in engine
     this.chromosomes = EvolutionEngine.applyEvolution(this.chromosomes);
 
     this.ui.updateButtonStyles(this.chromosomes);
     this.ui.triggerEvolutionAnimation();
     this.ui.emitEvolutionParticles();
+    this.ui.renderDNAPanel(this.chromosomes);
     this.ui.showNotification(
       `🧬 Generación ${this.generation} — Mutación completada`,
     );
 
-    this.saveState();
-    this.updateScreen();
+    this._saveState();
+    this._updateScreen();
   }
 
-  handleMutationFailed() {
+  _handleMutationFailed() {
     this.ui.renderCalculatorDisplay(this.calculator.state);
     this.ui.triggerMutationFailedAnimation();
 
     setTimeout(() => {
       this.calculator.clear();
-      this.updateScreen();
+      this._updateScreen();
     }, 1500);
   }
 
-  saveState() {
+  // ── State Management ──────────────────────────────────────
+
+  _saveState() {
     StorageSettings.save(
       this.chromosomes,
       this.totalInteractions,
@@ -105,7 +117,7 @@ class App {
     );
   }
 
-  updateScreen() {
+  _updateScreen() {
     this.ui.renderCalculatorDisplay(this.calculator.state);
 
     const remaining = this.totalInteractions % CONFIG.EVOLUTION_INTERVAL;
@@ -115,7 +127,7 @@ class App {
     this.ui.renderStats(this.generation, this.totalInteractions, maxFitness);
   }
 
-  resetDNA() {
+  _resetDNA() {
     StorageSettings.clear();
     this.chromosomes = EvolutionEngine.createDefaultChromosomes();
     this.totalInteractions = 0;
@@ -124,26 +136,29 @@ class App {
 
     this.ui.createButtons(
       this.chromosomes,
-      this.onHover.bind(this),
-      this.onClick.bind(this),
+      this._onHover.bind(this),
+      this._onClick.bind(this),
     );
-    this.updateScreen();
+    this._updateScreen();
+    this.ui.renderDNAPanel(this.chromosomes);
     this.ui.showNotification("🔄 ADN reseteado — Generación 1");
   }
 
-  attachEventListeners() {
-    const resetBtn = document.getElementById("resetBtn");
-    resetBtn.addEventListener("click", () => {
+  // ── Event Listeners ───────────────────────────────────────
+
+  _attachEventListeners() {
+    // Hidden reset button
+    document.getElementById("resetBtn").addEventListener("click", () => {
       if (
         confirm(
           "¿Resetear toda la evolución? Se perderán todas las generaciones.",
         )
       ) {
-        this.resetDNA();
+        this._resetDNA();
       }
     });
 
-    // Keyboard support
+    // Full keyboard support
     document.addEventListener("keydown", (e) => {
       const keyMap = {
         0: "btn-0",
@@ -172,10 +187,12 @@ class App {
       const btnId = keyMap[e.key];
       if (btnId) {
         e.preventDefault();
+        // Simulate hover for reaction time
         this.buttonHoverTimestamp[btnId] =
           performance.now() - (50 + Math.random() * 100);
-        this.onClick(btnId);
+        this._onClick(btnId);
 
+        // Visual press feedback
         const btn = document.getElementById(btnId);
         if (btn) {
           btn.style.transform = "scale(0.92)";
@@ -186,11 +203,11 @@ class App {
   }
 }
 
-// Bootstrap application
+// ── Bootstrap ─────────────────────────────────────────────────
 window.addEventListener("DOMContentLoaded", () => {
   new App();
   console.log(
-    "%c🧬 Calculadora Darwiniana iniciada (Modelo Refactorizado)",
+    "%c🧬 Calculadora Darwiniana v3.0 — Advanced Glassmorphism",
     "color: #00e5ff; font-size: 14px; font-weight: bold;",
   );
 });

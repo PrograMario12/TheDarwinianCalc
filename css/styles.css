@@ -1,41 +1,54 @@
 /* ============================================================
-   DESIGN SYSTEM — Darwinian Calculator
-   Aesthetic: Bio-organic, glassmorphism, dark mode
+   DESIGN SYSTEM v3 — Darwinian Calculator
+   Aesthetic: Bio-organic, advanced glassmorphism, dark mode
+   Features: Multi-layer shadows, border gradients, noise texture,
+             proximity illumination, radial fitness indicators
    ============================================================ */
 
 :root {
   /* — Color Palette — */
-  --bg-primary: #0a0a0f;
-  --bg-secondary: #12121a;
-  --bg-tertiary: #1a1a28;
-  --surface-glass: rgba(255, 255, 255, 0.04);
-  --surface-glass-hover: rgba(255, 255, 255, 0.08);
-  --surface-glass-active: rgba(255, 255, 255, 0.12);
+  --bg-primary: #060610;
+  --bg-secondary: #0d0d1a;
+  --bg-tertiary: #14142a;
+  --surface-glass: rgba(255, 255, 255, 0.035);
+  --surface-glass-hover: rgba(255, 255, 255, 0.07);
+  --surface-glass-active: rgba(255, 255, 255, 0.11);
 
-  --text-primary: #e8e6f0;
-  --text-secondary: #9896a8;
-  --text-muted: #5c5a6e;
+  --text-primary: #f0eef8;
+  --text-secondary: rgba(232, 230, 240, 0.6);
+  --text-muted: rgba(232, 230, 240, 0.35);
+  --text-value: rgba(255, 255, 255, 0.95);
 
   --accent-cyan: #00e5ff;
+  --accent-cyan-soft: rgba(0, 229, 255, 0.12);
   --accent-magenta: #e040fb;
+  --accent-magenta-soft: rgba(224, 64, 251, 0.12);
   --accent-lime: #76ff03;
   --accent-amber: #ffab00;
   --accent-red: #ff1744;
 
-  --glow-cyan: 0 0 20px rgba(0, 229, 255, 0.3);
+  --glow-cyan:
+    0 0 24px rgba(0, 229, 255, 0.25), 0 0 60px rgba(0, 229, 255, 0.08);
+  --glow-magenta:
+    0 0 24px rgba(224, 64, 251, 0.25), 0 0 60px rgba(224, 64, 251, 0.08);
 
   /* — Typography — */
   --font-display: "Space Grotesk", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
 
   /* — Transitions — */
   --transition-bio: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
   --transition-smooth: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --transition-fast: all 0.2s ease-out;
+  --transition-fast: all 0.15s ease-out;
 
   /* — Dimensions — */
   --container-width: 420px;
   --container-height: 520px;
+
+  /* — Proximity Illumination (set by JS) — */
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  --proximity-glow: 0;
 }
 
 /* — Global Reset — */
@@ -50,7 +63,8 @@
 html,
 body {
   height: 100%;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body {
@@ -65,51 +79,65 @@ body {
   position: relative;
 }
 
-/* — Animated Background Particles — */
+/* — Noise Texture Overlay — */
 body::before {
   content: "";
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+/* — Ambient Light Blobs — */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
   background:
     radial-gradient(
-      ellipse at 20% 50%,
-      rgba(0, 229, 255, 0.04) 0%,
-      transparent 50%
+      ellipse 600px 400px at 15% 45%,
+      rgba(0, 229, 255, 0.05) 0%,
+      transparent 70%
     ),
     radial-gradient(
-      ellipse at 80% 20%,
-      rgba(224, 64, 251, 0.03) 0%,
-      transparent 50%
+      ellipse 500px 350px at 85% 20%,
+      rgba(224, 64, 251, 0.04) 0%,
+      transparent 70%
     ),
     radial-gradient(
-      ellipse at 50% 80%,
-      rgba(118, 255, 3, 0.02) 0%,
-      transparent 50%
+      ellipse 400px 300px at 50% 85%,
+      rgba(118, 255, 3, 0.025) 0%,
+      transparent 70%
     );
   pointer-events: none;
   z-index: 0;
-  animation: bgPulse 12s ease-in-out infinite alternate;
+  animation: ambientShift 20s ease-in-out infinite alternate;
 }
 
-@keyframes bgPulse {
+@keyframes ambientShift {
   0% {
-    opacity: 0.6;
+    opacity: 0.5;
+    transform: scale(1) rotate(0deg);
   }
   50% {
     opacity: 1;
+    transform: scale(1.05) rotate(1deg);
   }
   100% {
-    opacity: 0.7;
+    opacity: 0.65;
+    transform: scale(0.98) rotate(-0.5deg);
   }
 }
 
-/* — Header — */
+/* ============================================================
+   HEADER
+   ============================================================ */
 .header {
   text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   z-index: 2;
   position: relative;
 }
@@ -120,29 +148,32 @@ body::before {
   letter-spacing: -0.5px;
   background: linear-gradient(
     135deg,
-    var(--accent-cyan),
-    var(--accent-magenta)
+    var(--accent-cyan) 0%,
+    var(--accent-magenta) 100%
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
   margin-bottom: 4px;
+  filter: drop-shadow(0 0 20px rgba(0, 229, 255, 0.2));
 }
 
 .header .subtitle {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  letter-spacing: 2px;
+  letter-spacing: 3px;
   text-transform: uppercase;
 }
 
-/* — Evolution Stats Bar — */
+/* ============================================================
+   STATS BAR — Opacity Hierarchy: labels at 60%, values at 100%
+   ============================================================ */
 .stats-bar {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   justify-content: center;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   z-index: 2;
   position: relative;
 }
@@ -153,106 +184,193 @@ body::before {
   gap: 6px;
   font-size: 11px;
   font-family: var(--font-mono);
-  color: var(--text-secondary);
-  background: var(--surface-glass);
-  padding: 6px 12px;
+  color: var(--text-secondary); /* 60% opacity for labels */
+  padding: 6px 14px;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
+  position: relative;
+  /* Multi-layer glass */
+  background: rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  /* Border Gradient via border-image */
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  /* Pseudo-element gradient border */
+}
+
+.stat-item::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 21px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.02) 50%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  z-index: -1;
+}
+
+.stat-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: var(--bg-primary);
+  z-index: -1;
+}
+
+.stat-item strong {
+  color: var(--text-value); /* 95% opacity for values */
+  font-weight: 600;
 }
 
 .stat-item .dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  animation: dotPulse 2s ease-in-out infinite;
+  animation: dotPulse 2.5s ease-in-out infinite;
 }
 
 .dot-cyan {
   background: var(--accent-cyan);
+  box-shadow: 0 0 6px var(--accent-cyan);
 }
 .dot-magenta {
   background: var(--accent-magenta);
+  box-shadow: 0 0 6px var(--accent-magenta);
 }
 .dot-lime {
   background: var(--accent-lime);
+  box-shadow: 0 0 6px var(--accent-lime);
 }
 
 @keyframes dotPulse {
   0%,
   100% {
-    opacity: 0.5;
+    opacity: 0.4;
     transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.4);
+    transform: scale(1.5);
   }
 }
 
-/* — Calculator Shell — */
-.calculator {
-  width: var(--container-width);
-  background: var(--bg-secondary);
-  border-radius: 28px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow:
-    0 4px 60px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  overflow: hidden;
+/* ============================================================
+   MAIN LAYOUT — Calculator + DNA Panel
+   ============================================================ */
+.app-layout {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
   z-index: 2;
   position: relative;
-  backdrop-filter: blur(20px);
 }
 
-/* — Display / Screen — */
+/* ============================================================
+   CALCULATOR SHELL — Advanced Glassmorphism
+   ============================================================ */
+.calculator {
+  width: var(--container-width);
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  /* Multi-layered background */
+  background: linear-gradient(
+    165deg,
+    rgba(18, 18, 32, 0.95) 0%,
+    rgba(10, 10, 20, 0.98) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  /* Multi-layered Shadows: elevation + definition */
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.4),
+    /* tight definition shadow */ 0 8px 32px rgba(0, 0, 0, 0.35),
+    /* medium elevation */ 0 24px 80px rgba(0, 0, 0, 0.3),
+    /* deep elevation */ inset 0 1px 0 rgba(255, 255, 255, 0.04); /* top edge highlight */
+}
+
+/* Border Gradient: simulates light refraction on glass edge */
+.calculator::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.02) 30%,
+    rgba(0, 229, 255, 0.06) 60%,
+    rgba(224, 64, 251, 0.04) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ============================================================
+   DISPLAY / SCREEN
+   ============================================================ */
 .display-area {
-  padding: 24px 28px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 24px 28px 14px;
   position: relative;
   overflow: hidden;
 }
 
+/* Bottom gradient line separator */
 .display-area::after {
   content: "";
   position: absolute;
   bottom: 0;
-  left: 10%;
-  right: 10%;
+  left: 8%;
+  right: 8%;
   height: 1px;
   background: linear-gradient(
     90deg,
-    transparent,
-    rgba(0, 229, 255, 0.3),
-    transparent
+    transparent 0%,
+    rgba(0, 229, 255, 0.25) 30%,
+    rgba(224, 64, 251, 0.2) 70%,
+    transparent 100%
   );
 }
 
 .display-expression {
   font-family: var(--font-mono);
-  font-size: 14px;
-  color: var(--text-muted);
-  min-height: 22px;
+  font-size: 13px;
+  color: var(--text-muted); /* 35% opacity — secondary info */
+  min-height: 20px;
   text-align: right;
   word-break: break-all;
   transition: var(--transition-fast);
+  letter-spacing: 0.5px;
 }
 
 .display-result {
   font-family: var(--font-mono);
-  font-size: 40px;
+  font-size: 42px;
   font-weight: 300;
-  color: var(--text-primary);
+  color: var(--text-value); /* 95% — primary data */
   text-align: right;
   min-height: 52px;
   line-height: 1.2;
   word-break: break-all;
   transition: var(--transition-smooth);
+  letter-spacing: -0.5px;
+  text-shadow: 0 0 30px rgba(255, 255, 255, 0.05);
 }
 
 .display-result.error {
   color: var(--accent-red);
   animation: glitchText 0.6s ease-in-out;
+  text-shadow: 0 0 20px rgba(255, 23, 68, 0.4);
 }
 
 @keyframes glitchText {
@@ -261,55 +379,58 @@ body::before {
     transform: translateX(0);
   }
   10% {
-    transform: translateX(-3px) skewX(-2deg);
+    transform: translateX(-4px) skewX(-3deg);
   }
   20% {
-    transform: translateX(3px) skewX(2deg);
+    transform: translateX(4px) skewX(3deg);
   }
   30% {
-    transform: translateX(-2px);
+    transform: translateX(-3px);
   }
   40% {
-    transform: translateX(2px);
+    transform: translateX(3px);
   }
   50% {
     transform: translateX(-1px);
   }
 }
 
-/* — Evolution Progress Indicator — */
+/* ============================================================
+   EVOLUTION PROGRESS BAR
+   ============================================================ */
 .evolution-progress {
   padding: 0 28px;
-  margin: 8px 0 4px;
+  margin: 6px 0 2px;
 }
 
 .progress-track {
   width: 100%;
   height: 3px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.03);
   border-radius: 2px;
   overflow: hidden;
-  position: relative;
 }
 
 .progress-fill {
   height: 100%;
   background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
   border-radius: 2px;
-  transition: width 0.4s ease-out;
+  transition: width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   position: relative;
 }
 
 .progress-fill::after {
   content: "";
   position: absolute;
-  right: 0;
-  top: -1px;
-  width: 6px;
-  height: 5px;
+  right: -1px;
+  top: -2px;
+  width: 7px;
+  height: 7px;
   background: white;
   border-radius: 50%;
-  box-shadow: 0 0 8px var(--accent-cyan);
+  box-shadow:
+    0 0 10px var(--accent-cyan),
+    0 0 20px rgba(0, 229, 255, 0.3);
 }
 
 .progress-label {
@@ -322,7 +443,9 @@ body::before {
   padding: 0 2px;
 }
 
-/* — Button Container (Organic / Absolute Positioning) — */
+/* ============================================================
+   BUTTON CONTAINER — Organic / Absolute Positioning
+   ============================================================ */
 .button-container {
   position: relative;
   width: 100%;
@@ -331,37 +454,90 @@ body::before {
   overflow: hidden;
 }
 
-/* — Calculator Button (Chromosome) — */
+/* ============================================================
+   CALCULATOR BUTTON — Chromosome Cell
+   Multi-layer glass with border gradient + proximity illumination
+   ============================================================ */
 .calc-btn {
   position: absolute;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: none;
   border-radius: 18px;
   cursor: pointer;
   font-family: var(--font-mono);
   font-weight: 500;
   color: var(--text-primary);
-  background: var(--surface-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   user-select: none;
-  transition: var(--transition-bio);
-  box-shadow:
-    0 2px 12px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
   outline: none;
   z-index: 1;
+
+  /* Advanced glass background */
+  background:
+    radial-gradient(
+      circle at var(--mouse-x) var(--mouse-y),
+      rgba(255, 255, 255, calc(0.06 * var(--proximity-glow, 0))) 0%,
+      transparent 60%
+    ),
+    var(--surface-glass);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+
+  /* Multi-layer shadows */
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    /* tight definition */ 0 4px 16px rgba(0, 0, 0, 0.2),
+    /* medium elevation */ inset 0 1px 0 rgba(255, 255, 255, 0.05); /* top highlight */
+
+  /* Organic transition */
+  transition: var(--transition-bio);
+}
+
+/* Border Gradient for every button — light refraction simulation */
+.calc-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.02) 40%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
 }
 
 .calc-btn:hover {
-  background: var(--surface-glass-hover);
-  border-color: rgba(255, 255, 255, 0.12);
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.08) 0%,
+      transparent 70%
+    ),
+    var(--surface-glass-hover);
   box-shadow:
-    0 4px 24px rgba(0, 0, 0, 0.3),
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 8px 28px rgba(0, 0, 0, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   z-index: 5;
+}
+
+.calc-btn:hover::after {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.04) 40%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
 }
 
 .calc-btn:active {
@@ -370,62 +546,77 @@ body::before {
   transition: transform 0.1s ease-out;
 }
 
-/* Button type accents */
-.calc-btn[data-type="number"] {
-  border-color: rgba(0, 229, 255, 0.08);
-}
-.calc-btn[data-type="number"]:hover {
-  border-color: rgba(0, 229, 255, 0.25);
-  box-shadow: 0 0 16px rgba(0, 229, 255, 0.08);
+/* — Button Type Accent Colors — */
+.calc-btn[data-type="number"]:hover::after {
+  background: linear-gradient(
+    160deg,
+    rgba(0, 229, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.02) 40%,
+    rgba(0, 229, 255, 0.08) 100%
+  );
 }
 
 .calc-btn[data-type="operator"] {
-  border-color: rgba(224, 64, 251, 0.12);
   color: var(--accent-magenta);
 }
-.calc-btn[data-type="operator"]:hover {
-  border-color: rgba(224, 64, 251, 0.3);
-  box-shadow: 0 0 16px rgba(224, 64, 251, 0.12);
+.calc-btn[data-type="operator"]:hover::after {
+  background: linear-gradient(
+    160deg,
+    rgba(224, 64, 251, 0.22) 0%,
+    rgba(255, 255, 255, 0.02) 40%,
+    rgba(224, 64, 251, 0.1) 100%
+  );
 }
 
 .calc-btn[data-type="function"] {
-  border-color: rgba(255, 171, 0, 0.1);
   color: var(--accent-amber);
 }
-.calc-btn[data-type="function"]:hover {
-  border-color: rgba(255, 171, 0, 0.25);
-  box-shadow: 0 0 16px rgba(255, 171, 0, 0.1);
+.calc-btn[data-type="function"]:hover::after {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 171, 0, 0.2) 0%,
+    rgba(255, 255, 255, 0.02) 40%,
+    rgba(255, 171, 0, 0.08) 100%
+  );
 }
 
 .calc-btn[data-type="equals"] {
-  background: linear-gradient(
-    135deg,
-    rgba(0, 229, 255, 0.15),
-    rgba(224, 64, 251, 0.15)
-  );
-  border-color: rgba(0, 229, 255, 0.2);
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(0, 229, 255, 0.08) 0%,
+      transparent 70%
+    ),
+    linear-gradient(135deg, rgba(0, 229, 255, 0.1), rgba(224, 64, 251, 0.1));
   color: var(--accent-cyan);
   font-size: 22px !important;
 }
-.calc-btn[data-type="equals"]:hover {
+.calc-btn[data-type="equals"]::after {
   background: linear-gradient(
     135deg,
-    rgba(0, 229, 255, 0.25),
-    rgba(224, 64, 251, 0.25)
+    rgba(0, 229, 255, 0.2) 0%,
+    rgba(224, 64, 251, 0.15) 100%
   );
+}
+.calc-btn[data-type="equals"]:hover {
   box-shadow: var(--glow-cyan);
 }
 
 .calc-btn[data-type="clear"] {
-  border-color: rgba(255, 23, 68, 0.12);
   color: var(--accent-red);
 }
-.calc-btn[data-type="clear"]:hover {
-  border-color: rgba(255, 23, 68, 0.3);
-  box-shadow: 0 0 16px rgba(255, 23, 68, 0.1);
+.calc-btn[data-type="clear"]:hover::after {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 23, 68, 0.2) 0%,
+    rgba(255, 255, 255, 0.02) 40%,
+    rgba(255, 23, 68, 0.08) 100%
+  );
 }
 
-/* — Fitness Glow Ring (visible on high-fitness buttons) — */
+/* ============================================================
+   FITNESS GLOW RING — Conic gradient on high-fitness buttons
+   ============================================================ */
 .calc-btn::before {
   content: "";
   position: absolute;
@@ -446,7 +637,7 @@ body::before {
 }
 
 .calc-btn.high-fitness::before {
-  opacity: 0.35;
+  opacity: 0.4;
 }
 
 @keyframes glowSpin {
@@ -455,12 +646,49 @@ body::before {
   }
 }
 
-/* — Mutation Failed Animation — */
+/* ============================================================
+   RADIAL FITNESS INDICATOR — SVG ring on each button
+   ============================================================ */
+.fitness-ring {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  filter: drop-shadow(0 0 3px var(--accent-cyan));
+}
+
+.fitness-ring.visible {
+  opacity: 1;
+}
+
+.fitness-ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 2;
+}
+
+.fitness-ring-fill {
+  fill: none;
+  stroke: url(#fitnessGradient);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  transform-origin: center;
+  transform: rotate(-90deg);
+}
+
+/* ============================================================
+   MUTATION FAILED ANIMATION
+   ============================================================ */
 @keyframes mutationFailed {
   0%,
   100% {
     transform: translateX(0) rotate(0deg);
-    border-color: rgba(255, 23, 68, 0.4);
   }
   10% {
     transform: translateX(-6px) rotate(-2deg);
@@ -490,44 +718,89 @@ body::before {
 
 .calc-btn.mutation-failed {
   animation: mutationFailed 0.7s ease-in-out;
-  border-color: var(--accent-red) !important;
-  box-shadow: 0 0 20px rgba(255, 23, 68, 0.3) !important;
 }
 
-/* — Evolution Flash (when layout recalculates) — */
+.calc-btn.mutation-failed::after {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 23, 68, 0.35) 0%,
+    rgba(255, 23, 68, 0.1) 100%
+  ) !important;
+}
+
+/* ============================================================
+   EVOLUTION FLASH
+   ============================================================ */
 @keyframes evolutionFlash {
   0% {
-    box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.5);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 0 0 0 rgba(0, 229, 255, 0.4);
   }
   50% {
-    box-shadow: 0 0 30px 5px rgba(0, 229, 255, 0.15);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 0 30px 5px rgba(0, 229, 255, 0.12);
   }
   100% {
-    box-shadow: 0 0 0 0 transparent;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 4px 16px rgba(0, 0, 0, 0.2);
   }
 }
 
 .calc-btn.evolving {
-  animation: evolutionFlash 1s ease-out;
+  animation: evolutionFlash 1.2s ease-out;
 }
 
-/* — Evolution Notification — */
+/* ============================================================
+   EVOLUTION NOTIFICATION
+   ============================================================ */
 .evolution-notification {
   position: fixed;
   top: 24px;
   left: 50%;
-  transform: translateX(-50%) translateY(-100px);
-  background: rgba(10, 10, 15, 0.9);
-  border: 1px solid rgba(0, 229, 255, 0.2);
-  border-radius: 16px;
+  transform: translateX(-50%) translateY(-120px);
   padding: 12px 24px;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--accent-cyan);
-  backdrop-filter: blur(20px);
   z-index: 100;
+  pointer-events: none;
+  /* Advanced glass */
+  background: rgba(6, 6, 16, 0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 16px;
+  border: none;
+  position: relative;
+  /* Multi-layer shadow */
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.4),
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    var(--glow-cyan);
+  /* Fix position */
+  position: fixed;
   transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  box-shadow: var(--glow-cyan);
+}
+
+/* Border gradient on notification */
+.evolution-notification::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 229, 255, 0.3) 0%,
+    rgba(224, 64, 251, 0.2) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
   pointer-events: none;
 }
 
@@ -539,7 +812,188 @@ body::before {
   margin-right: 8px;
 }
 
-/* — Hidden Reset Button — */
+/* ============================================================
+   DNA PANEL — Collapsible Sidebar
+   ============================================================ */
+.dna-panel {
+  width: 200px;
+  max-height: 660px;
+  border-radius: 20px;
+  overflow: hidden;
+  transition:
+    width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    opacity 0.4s ease;
+  position: relative;
+  /* Glass */
+  background: linear-gradient(
+    170deg,
+    rgba(14, 14, 28, 0.92) 0%,
+    rgba(8, 8, 18, 0.96) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  /* Shadows */
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 8px 32px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+/* Border gradient */
+.dna-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  padding: 1px;
+  background: linear-gradient(
+    170deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.01) 50%,
+    rgba(0, 229, 255, 0.04) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.dna-panel.collapsed {
+  width: 44px;
+}
+
+.dna-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+
+.dna-panel-header:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.dna-panel-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-secondary);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dna-panel.collapsed .dna-panel-title {
+  opacity: 0;
+  width: 0;
+}
+
+.dna-panel-toggle {
+  font-size: 14px;
+  color: var(--text-muted);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.dna-panel.collapsed .dna-panel-toggle {
+  transform: rotate(180deg);
+}
+
+.dna-panel-body {
+  padding: 0 14px 14px;
+  overflow-y: auto;
+  max-height: 600px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.06) transparent;
+  transition: opacity 0.3s ease;
+}
+
+.dna-panel.collapsed .dna-panel-body {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Individual chromosome card in DNA panel */
+.dna-chromo-card {
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  transition: var(--transition-fast);
+}
+
+.dna-chromo-card:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dna-chromo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.dna-chromo-label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-value);
+}
+
+.dna-chromo-fitness {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--accent-cyan);
+  opacity: 0.8;
+}
+
+.dna-chromo-bar {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.dna-chromo-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+  transition: width 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.dna-chromo-genes {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+  flex-wrap: wrap;
+}
+
+.dna-gene-tag {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 2px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.dna-gene-tag span {
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   HIDDEN RESET BUTTON
+   ============================================================ */
 .reset-btn {
   position: fixed;
   bottom: 12px;
@@ -547,21 +1001,24 @@ body::before {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.02);
   border: none;
   cursor: pointer;
   z-index: 50;
   transition: var(--transition-smooth);
-  opacity: 0.15;
+  opacity: 0.1;
 }
 
 .reset-btn:hover {
-  width: 120px;
-  height: 32px;
-  border-radius: 16px;
-  background: rgba(255, 23, 68, 0.1);
-  border: 1px solid rgba(255, 23, 68, 0.3);
+  width: 130px;
+  height: 34px;
+  border-radius: 17px;
   opacity: 1;
+  /* Glass + border gradient approach */
+  background: rgba(255, 23, 68, 0.08);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 0 16px rgba(255, 23, 68, 0.1);
 }
 
 .reset-btn:hover::after {
@@ -573,28 +1030,28 @@ body::before {
 }
 
 .reset-btn:active {
-  background: rgba(255, 23, 68, 0.25);
+  background: rgba(255, 23, 68, 0.2);
 }
 
-/* — Generation Burst Particles (Canvas overlay) — */
+/* ============================================================
+   PARTICLE CANVAS & DNA HELIX
+   ============================================================ */
 #particleCanvas {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
   z-index: 99;
 }
 
-/* — DNA Helix Background Decoration — */
 .dna-helix {
   position: fixed;
   top: 0;
   right: 40px;
   width: 30px;
   height: 100%;
-  opacity: 0.04;
+  opacity: 0.03;
   z-index: 0;
   pointer-events: none;
 }
@@ -603,7 +1060,6 @@ body::before {
   position: absolute;
   width: 2px;
   height: 8px;
-  background: var(--accent-cyan);
   border-radius: 1px;
   animation: dnaFloat 8s ease-in-out infinite;
 }
@@ -618,8 +1074,32 @@ body::before {
   }
 }
 
-/* — Responsive — */
-@media (max-width: 460px) {
+/* ============================================================
+   SVG DEFINITIONS (hidden)
+   ============================================================ */
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 700px) {
+  .app-layout {
+    flex-direction: column;
+    align-items: center;
+  }
+  .dna-panel {
+    width: 90vw;
+    max-height: 200px;
+  }
+  .dna-panel.collapsed {
+    width: 90vw;
+    max-height: 44px;
+  }
   :root {
     --container-width: 96vw;
     --container-height: 480px;

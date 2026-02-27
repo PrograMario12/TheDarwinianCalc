@@ -12,10 +12,19 @@
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap"
       rel="stylesheet"
     />
-    <!-- Styles imported externally -->
     <link rel="stylesheet" href="./css/styles.css" />
   </head>
   <body>
+    <!-- SVG Definitions (gradient for fitness rings) -->
+    <svg class="svg-defs" aria-hidden="true">
+      <defs>
+        <linearGradient id="fitnessGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00e5ff" />
+          <stop offset="100%" stop-color="#e040fb" />
+        </linearGradient>
+      </defs>
+    </svg>
+
     <!-- Background DNA Decoration -->
     <div class="dna-helix" id="dnaHelix" aria-hidden="true"></div>
 
@@ -31,7 +40,7 @@
     <!-- Header -->
     <header class="header">
       <h1>Calculadora Darwiniana</h1>
-      <p class="subtitle">Adaptive Genetic UI · v2.0</p>
+      <p class="subtitle">Adaptive Genetic UI · v3.0</p>
     </header>
 
     <!-- Stats Bar -->
@@ -50,28 +59,46 @@
       </div>
     </div>
 
-    <!-- Calculator -->
-    <main class="calculator" id="calculator">
-      <!-- Display -->
-      <div class="display-area">
-        <div class="display-expression" id="displayExpression">&nbsp;</div>
-        <div class="display-result" id="displayResult">0</div>
-      </div>
-
-      <!-- Evolution Progress -->
-      <div class="evolution-progress">
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    <!-- Main Layout: Calculator + DNA Panel -->
+    <div class="app-layout">
+      <!-- Calculator -->
+      <main class="calculator" id="calculator">
+        <!-- Display -->
+        <div class="display-area">
+          <div class="display-expression" id="displayExpression">&nbsp;</div>
+          <div class="display-result" id="displayResult">0</div>
         </div>
-        <div class="progress-label">
-          <span>Próx. mutación</span>
-          <span id="progressCount">0/5</span>
-        </div>
-      </div>
 
-      <!-- Organic Button Container -->
-      <div class="button-container" id="buttonContainer"></div>
-    </main>
+        <!-- Evolution Progress -->
+        <div class="evolution-progress">
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              id="progressFill"
+              style="width: 0%"
+            ></div>
+          </div>
+          <div class="progress-label">
+            <span>Próx. mutación</span>
+            <span id="progressCount">0/5</span>
+          </div>
+        </div>
+
+        <!-- Organic Button Container -->
+        <div class="button-container" id="buttonContainer"></div>
+      </main>
+
+      <!-- DNA Visualization Panel -->
+      <aside class="dna-panel" id="dnaPanel">
+        <div class="dna-panel-header" id="dnaPanelHeader">
+          <span class="dna-panel-title">🧬 ADN Actual</span>
+          <span class="dna-panel-toggle">◀</span>
+        </div>
+        <div class="dna-panel-body" id="dnaPanelBody">
+          <!-- Populated dynamically by ui.js -->
+        </div>
+      </aside>
+    </div>
 
     <!-- Hidden Reset Button -->
     <button
